@@ -1,23 +1,23 @@
 const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
 const path = require('node:path'), { normalize } = require('./fetch-games.js');
 const data = JSON.parse(fs.readFileSync(path.join(__dirname,'..','games.json')));
-assert.equal(data.length,601);
+assert.equal(data.length,689);
 for(const k of ['id','slug','url']) assert.equal(new Set(data.map(g=>g[k])).size,data.length);
-assert.ok(data.every((g,i)=>g.rank===i+1 && g.featured===(i<60)));
+assert.ok(data.every((g,i)=>g.rank===i+1 && g.featured===(i<100)));
 const sample = data[0];
 const berlin = data.find(g=>g.id==='13446');
 assert.ok(berlin, 'retain Subway Surfers In Berlin in the catalog');
 assert.ok(!data.some(g=>g.id==='40'),'removed game must not be in the catalog');
 assert.equal(normalize([{...berlin,id:'40'}]).length,0,'daily feed excludes the removed game');
-const lead = data.filter(g=>!/^subway\s+surf/i.test(g.title)).slice(0,60);
-const leadIds = new Set(lead.map(g=>g.id));
-const homeGames = [...lead,...data.filter(g=>!leadIds.has(g.id))];
-const {rankGames,build}=require('./fetch-games.js');
+const homeGames=data;
+const {rankGames,build,TOP_IDS}=require('./fetch-games.js');
+assert.equal(TOP_IDS.length,100);
+assert.deepEqual(data.slice(0,100).map(g=>g.id),TOP_IDS);
 const otherGames=data.filter(g=>g.id!==berlin.id);
 const removedId='14675';
 const refreshed=build(data,[[{...sample,id:removedId},...otherGames],[],[],[]]);
 assert.deepEqual(refreshed.map(g=>g.id).sort(),data.map(g=>g.id).sort(),'daily refresh must keep exactly the curated games');
-assert.ok(!refreshed.some(g=>g.id===removedId),'removed games never reappear');
+assert.deepEqual(refreshed.slice(0,100).map(g=>g.id),TOP_IDS);
 assert.equal(rankGames(data.slice(0,2),[[data[0]],[data[1]],[data[1]],[]])[0].id,data[1].id);
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const introMarkup=html.match(/<div id="gameIntro"[^>]*>([\s\S]*?)<\/div>/)[1];
@@ -45,7 +45,7 @@ class E {
  close(){this.open=false;this.events.close?.()}
  click(){return this.onclick?.()}
 }
-const ids=['grid','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+const ids=['grid','restGrid','restHeading','topHeading','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
 ids.forEach(id=>els.set(id,new E('div',id)));
 els.get('fullscreenControls').hidden=true;
 const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
@@ -62,7 +62,9 @@ vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'),ctx);
 setImmediate(async()=>{
  const grid=els.get('grid'), player=els.get('player'), stage=els.get('gameStage');
+ const tiles=()=>[...grid.children,...els.get('restGrid').children];
  const frame=()=>stage.children.find(e=>e.tagName==='IFRAME');
+ assert.equal(els.get('topHeading').hidden,false);
  assert.equal(grid.children.length,60);
  assert.equal(els.get('catalogInfo').textContent, data.length + ' of ' + data.length + ' games');
  assert.ok(els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'show .IO category');
@@ -79,17 +81,21 @@ setImmediate(async()=>{
  sentinelTop=1500;
  windowEvents.scroll();
  runFrame();
- assert.equal(grid.children.length,120);
+ assert.equal(tiles().length,120);
+ assert.equal(grid.children.length,100);
+ assert.equal(els.get('restHeading').hidden,false);
  sentinelTop=10000;
  runFrame();
- assert.equal(grid.children.length,120);
+ assert.equal(tiles().length,120);
+ assert.equal(grid.children.length,100);
+ assert.equal(els.get('restHeading').hidden,false);
  // Fast scrolling and large viewports still load every remaining game.
  sentinelTop=1500;
  windowEvents.scroll();
  for(let i=0;i<Math.ceil((data.length-120)/60);i++) runFrame();
- assert.equal(grid.children.length,data.length);
- assert.equal(new Set(grid.children.map(t=>t.dataset.gameId)).size,data.length);
- assert.deepEqual(grid.children.map(t=>t.dataset.gameId),homeGames.map(g=>'gm-'+g.id));
+ assert.equal(tiles().length,data.length);
+ assert.equal(new Set(tiles().map(t=>t.dataset.gameId)).size,data.length);
+ assert.deepEqual(tiles().map(t=>t.dataset.gameId),homeGames.map(g=>'gm-'+g.id));
  assert.equal(els.get('loadSentinel').hidden,true);
  windowEvents.scroll();
  assert.equal(animationFrames.length,0);
@@ -98,6 +104,8 @@ setImmediate(async()=>{
  els.get('query').value=data.at(-1).title;
  els.get('query').events.input();
  assert.ok(grid.children.some(g=>g.dataset.gameId==='gm-'+data.at(-1).id));
+ assert.equal(els.get('restGrid').children.length,0);
+ assert.equal(els.get('restHeading').hidden,true);
  els.get('query').value=sample.title;
  els.get('query').events.input();
  assert.ok(grid.children.length>=1);
@@ -166,4 +174,5 @@ setImmediate(async()=>{
  assert.equal(frame(),undefined);
  console.log('PASS: ' + data.length + ' official tiles, automatic scrolling, categories, search, favorites, no preloaded iframe, official unmodified URL, automatic native fullscreen, viewport fallback, closing, same-category suggestions, safe URL and duplicate validation.');
 });
+
 

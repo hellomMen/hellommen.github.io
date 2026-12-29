@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#82fae9">
   <meta name="description" content="Luaj lojëra HTML5 falas në Rollzivo.">
   <title>Rollzivo</title>
-  <link rel="stylesheet" href="style.css?v=scroll-7">
-  <script src="app.js?v=curated-11" defer></script>
+  <link rel="stylesheet" href="style.css?v=top100-12">
+  <script src="app.js?v=top100-12" defer></script>
 </head>
 <body>
 <main>
@@ -25,7 +25,10 @@
   </section>
   <div id="catalogInfo" class="catalog-info" role="status" aria-live="polite"></div>
   <button id="retry" class="pill" hidden>Provo përsëri</button>
+  <h2 id="topHeading" hidden>Top 100</h2>
   <div id="grid" aria-label="Lojërat"></div>
+  <h2 id="restHeading" hidden>More games</h2>
+  <div id="restGrid" aria-labelledby="restHeading" hidden></div>
   <div id="loadSentinel" aria-hidden="true" hidden></div>
 
 </main>
@@ -51,4 +54,5 @@
 <noscript>Aktivizo JavaScript për të luajtur lojërat.</noscript>
 </body>
 </html>
+
 

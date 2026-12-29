@@ -61,7 +61,8 @@ async function download(FEED) {
 }
 
 const sources = ['mostplayed','hotgames','bestgames','editorpicks'];
-const CATALOG_SIZE = 601;
+const CATALOG_SIZE = 689;
+const TOP_IDS = ["34152","31530","32924","30102","29856","29860","34496","31501","31717","34668","31549","33181","33804","32320","33302","31932","7812","1343","8829","37403","37323","27748","14229","22456","25172","19042","8083","10471","35403","39539","39538","39537","39536","39535","39534","36332","39532","37452","36996","37398","37580","37356","37346","37454","36986","37489","36865","37111","36666","5281","37485","37123","37054","37037","37092","36982","37291","36942","37571","36894","36684","33601","30134","31550","31582","31006","33415","32979","31051","32730","33354","31698","32064","31082","34759","34699","34748","31621","34528","31529","32327","32199","34485","30830","30762","32575","32872","30244","34751","34548","32649","32435","34573","30326","30338","31387","31439","31367","32849","29964"];
 async function readList(source) {
   const url = FEED.replace('amount=300','popularity=' + source + '&company=All&amount=500');
   for (let attempt=1; attempt<=3; attempt++) {
@@ -81,7 +82,11 @@ function build(previous, lists) {
   if (!Array.isArray(previous) || previous.length !== CATALOG_SIZE ||
       normalize(previous).length !== CATALOG_SIZE) throw Error('Invalid curated catalog');
   // Reorder only the owner's approved games, with no automatic additions.
-  return rankGames(previous, lists);
+  const byId = new Map(previous.map(g=>[g.id,g]));
+  const top = TOP_IDS.map(id=>byId.get(id));
+  if (top.some(g=>!g)) throw Error('Missing featured game');
+  const rest = rankGames(previous.filter(g=>!TOP_IDS.includes(g.id)), lists);
+  return [...top,...rest].map((game,i)=>({...game,rank:i+1,featured:i<TOP_IDS.length}));
 }
 
 // Prioritize high places in Most Played, Hot Games and Best Games.
@@ -112,4 +117,5 @@ async function main() {
   await fs.rename(OUTPUT+'.tmp',OUTPUT);
 }
 if (require.main===module) main().catch(error=>{console.error(error);process.exitCode=1});
-module.exports={normalize,build,rankGames};
+module.exports={normalize,build,rankGames,TOP_IDS};
+

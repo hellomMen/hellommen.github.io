@@ -2,7 +2,7 @@
 
 const GAME_HOSTS = ['html5.gamemonetize.com', 'html5.gamemonetize.co', 'html5.gamemonetize.games'];
 const IMAGE_HOSTS = ['img.gamemonetize.com', 'img.gamemonetize.co'];
-const CATALOG_SIZE = 601;
+const CATALOG_SIZE = 689;
 const $ = id => document.getElementById(id);
 const grid = $('grid'), query = $('query'), categories = $('categoryList');
 const catalogInfo = $('catalogInfo'), retry = $('retry');
@@ -127,23 +127,17 @@ function createTile(game) {
   tile.onclick = () => openGame(game, tile);
   return tile;
 }
-// Keep the first batch ranked by popularity without Subway Surfers variants.
-// They remain available lower in the catalog and through search.
-function homeOrder(games) {
-  const first = games.filter(game => !/^subway\s+surf/i.test(game.title)).slice(0, batch);
-  const firstIds = new Set(first.map(game => game.id));
-  return [...first, ...games.filter(game => !firstIds.has(game.id))];
-}
 function visibleGames() {
   const term = query.value.trim().toLocaleLowerCase();
   let games = allGames.filter(g => (selectedCategory === 'All' || g.category === selectedCategory)
     && g.title.toLocaleLowerCase().includes(term));
   if (selectedView === 'profile') games = games.filter(g => favorites.has(g.id));
-  if (selectedCategory === 'All' && ['home','categories'].includes(selectedView)) games = homeOrder(games);
+
   if (selectedView === 'new') games.sort((a,b)=>Number(b.id.slice(3))-Number(a.id.slice(3)));
   return games;
 }
 // Extend the grid automatically before the visitor reaches its end.
+const restGrid = $('restGrid'), restHeading = $('restHeading');
 const loadSentinel = $('loadSentinel');
 const batch = 60;
 const prefetchDistance = 800;
@@ -164,8 +158,15 @@ window.addEventListener('resize', queueAutoLoad, {passive:true});
 function appendBatch(limit) {
   const fragment = document.createDocumentFragment();
   const end = Math.min(limit,results.length);
-  for (;shown<end;shown++) fragment.append(createTile(results[shown]));
+  const rest = document.createDocumentFragment();
+  const split = !$('topHeading').hidden;
+  for (;shown<end;shown++) {
+    const target = split && shown>=100 ? rest : fragment;
+    target.append(createTile(results[shown]));
+  }
   grid.append(fragment);
+  restGrid.append(rest);
+  restGrid.hidden = restHeading.hidden = !split || shown<=100;
   loadSentinel.hidden = shown >= results.length;
   if (!loadSentinel.hidden) queueAutoLoad();
 }
@@ -176,6 +177,10 @@ function render(keepPage=false) {
   });
   renderCategories();
   const games = visibleGames();
+  const showTop = selectedCategory === 'All' && !query.value.trim() &&
+    !['profile','new'].includes(selectedView) && games.length >= 100;
+  $('topHeading').hidden = !showTop;
+  restGrid.replaceChildren();
   results = games;
   const limit = keepPage===true ? Math.max(shown,batch) : batch;
   shown=0;
@@ -366,8 +371,9 @@ player.addEventListener('close', () => {
   currentGame = null;
   const focusId = returnFocus?.dataset.gameId;
   render(true);
-  if (focusId) [...grid.querySelectorAll('button')].find(b => b.dataset.gameId === focusId)?.focus();
+  if (focusId) [...grid.querySelectorAll('button'), ...restGrid.querySelectorAll('button')].find(b => b.dataset.gameId === focusId)?.focus();
 });
 
 loadGames();
+
 
