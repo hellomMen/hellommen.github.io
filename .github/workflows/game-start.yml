@@ -1,0 +1,41 @@
+name: Check game start
+on:
+  push:
+    branches: [rollzivo-cloudflare-games]
+    paths: ['.github/workflows/game-start.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: npm install --ignore-scripts playwright-core@1.56.1
+      - run: |
+          node <<'NODE'
+          const {chromium}=require('playwright-core');
+          const games=[["39590","https://html5.gamemonetize.co/jocgrr3kuq8wo62jejam9tcrhdnrh5ty/"],["39589","https://html5.gamemonetize.co/qfpwfz1tomnc0e5k7kl1g93p8bw16gzb/"],["39588","https://html5.gamemonetize.co/o1zgzbicoz4n678qgwstw2ndm8i8f87p/"],["39587","https://html5.gamemonetize.co/l5dpq42avjgk2zhc5k5lxudwze9slai7/"],["39586","https://html5.gamemonetize.co/i0x6dz3b60dbdp0p8bjdexaukvllmihi/"],["39585","https://html5.gamemonetize.co/ir8ux5493h1kwzsht0fpbqkap1wk6hyf/"],["39584","https://html5.gamemonetize.co/4iipiusz5ax4ocydarm8du5nwmzluofq/"],["39583","https://html5.gamemonetize.co/v9va92no29woyeh3ojst7dr5s01t8j8l/"],["39582","https://html5.gamemonetize.co/gcxzobb0mpr65bsi4hh9qny46yr3fqqs/"],["39581","https://html5.gamemonetize.co/ggb66ixtpxwnks7jngrclfdwknpn6yaq/"],["39578","https://html5.gamemonetize.co/650r4ahmmde6zh4uudnifmy9c1ly4et0/"],["39577","https://html5.gamemonetize.co/g7n9mo742wj0nij3gqfggeykbeo8ji5z/"],["39576","https://html5.gamemonetize.co/ad4h3cqnv164pdohliwa2b6zcugo0k5g/"],["39575","https://html5.gamemonetize.co/cdbdon34qc2x9gvgdst2qg1oonqgwseb/"],["39574","https://html5.gamemonetize.co/lx6spufe3cv7lbei6axhu6uu5m1wxsrm/"],["39573","https://html5.gamemonetize.co/4jcg1q9v419be5tc8ei6k6x8rey46wu0/"],["39572","https://html5.gamemonetize.co/1f8tttd3mbyhmstk4w2wgpvdeejdnm79/"],["39571","https://html5.gamemonetize.co/svodpakl01pxxwihhy4a5ob54ugu26jb/"],["39570","https://html5.gamemonetize.co/eowwkb449bo6x9itlrw239g7gvn00d9w/"],["39569","https://html5.gamemonetize.co/bmld4l6cfma0pj0lj3g4hl2pxdkews9v/"],["39568","https://html5.gamemonetize.co/8rvylw8o88om6j2he8n17c9e5jp5x7bz/"],["39567","https://html5.gamemonetize.co/5085l7f8kbuui8zlc777xt28ks1m9y66/"],["39501","https://html5.gamemonetize.co/0tyrx01o7y4sygzdu327hak4ksxbcu37/"],["15696","https://html5.gamemonetize.co/sunlne8825d1006jux3b1xrl9vda49f1/"],["6234","https://html5.gamemonetize.co/2tlcz2gaua43ul01tg2qybhv57h9b94d/"],["2014","https://html5.gamemonetize.co/27nearxm0w8ub4nq42r398fmj9yebkye/"],["98","https://html5.gamemonetize.co/nduhdua0yup2i0k4llj5wjplk62np2md/"],["5826","https://html5.gamemonetize.co/ilnafv1nkh5b0qwxgiy8wv4haz2fy3fg/"],["1265","https://html5.gamemonetize.co/ya6quof6a1n40xzz3thz9xekh349abp8/"],["28956","https://html5.gamemonetize.co/yr9mf562kof41vm1emecwl7ddfpth8oi/"],["31931","https://html5.gamemonetize.co/ehnw198451t7cygffbjrs4ac50ue011k/"],["1427","https://html5.gamemonetize.co/a6kfy3q8yycbnmtb3tarnbhgtr2tzie9/"],["20534","https://html5.gamemonetize.co/7r7r468a6wfjhkcrqa93uzsa27t2bcin/"],["puff","https://html5.gamemonetize.co/d89xoa5vwjfi6eahslogws3serm4e2y7/"]];
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--autoplay-policy=user-gesture-required']});
+            let i=0;
+            async function go(){
+              while(i<games.length){
+                const [id,url]=games[i++];
+                if(!/^https:\/\/html5\.gamemonetize\.(co|com|games)\/[a-z0-9]+\/?$/i.test(url))continue;
+                const p=await browser.newPage({viewport:{width:800,height:600},deviceScaleFactor:0.2});
+                const errors=[];
+                p.on('dialog',async d=>{errors.push(d.message().slice(0,90));await d.dismiss()});
+                p.on('pageerror',e=>errors.push(e.message.slice(0,90)));
+                try{
+                  await p.goto(url,{waitUntil:'domcontentloaded',timeout:15000});
+                  await p.waitForTimeout(8500);
+                  const shot=await p.screenshot({type:'jpeg',quality:55,timeout:4000});
+                  console.log('RESULT',id,JSON.stringify(errors.slice(0,2)),(await p.title()).slice(0,80));
+                  console.log('PIC',id,shot.toString('base64'));
+                }catch(e){console.log('FAIL',id,e.message.slice(0,100))}
+                finally{await p.close()}
+              }
+            }
+            await Promise.all([go(),go(),go()]);await browser.close()
+          })()
+          NODE
