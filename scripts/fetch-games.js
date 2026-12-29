@@ -59,30 +59,77 @@ async function download(FEED) {
   return await response.json();
 }
 
-async function main() {
-  const [latest, hot] = await Promise.all([
-    download(FEED), download(FEED.replace('amount=300','popularity=hotgames&company=All&amount=500'))
-  ]);
-  const fresh = normalize(latest).slice(0,301);
-  if (fresh.length < 300) throw new Error('Incomplete latest feed');
-  const names = new Set(fresh.map(g => g.title.toLowerCase()));
-  const games = fresh.slice();
-  for (const game of normalize([...fresh, ...hot]).slice(fresh.length)) {
-    const key = game.title.toLowerCase();
-    if (names.has(key)) continue;
-    names.add(key);
-    games.push({...game, hot: true});
-    if (games.length === 501) break;
+const sources = ['mostplayed','hotgames','bestgames','editorpicks','iomostplayed'];
+async function readList(source) {
+  const io = source === 'iomostplayed';
+  const url = FEED.replace('category=All',io?'category=.IO':'category=All')
+    .replace('amount=300','popularity=' + (io?'mostplayed':source) + '&company=All&amount=' + (io?50:500));
+  for (let attempt=1; attempt<=3; attempt++) {
+    try {
+      const rows = normalize(await download(url));
+      if (rows.length < (io?5:100)) throw Error('Incomplete feed');
+      return rows;
+    } catch (error) {
+      console.warn(source,attempt,error.message);
+      if (attempt<3) await new Promise(resolve=>setTimeout(resolve,attempt*1500));
+    }
   }
-  if (games.length !== 501) throw new Error('Incomplete hot games feed');
-  const temporary = OUTPUT + '.tmp';
-  await fs.writeFile(temporary, JSON.stringify(games, null, 2) + '\n', 'utf8');
-  await fs.rename(temporary, OUTPUT);
-  console.log('Saved ' + games.length + ' games in ' + OUTPUT);
+  return [];
 }
 
-if (require.main === module) main().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
-module.exports = { normalize };
+function build(previous, lists) {
+  const base = previous.length===501 ? previous : previous.filter(g=>g.original);
+  if (base.length!==501 || normalize(base).length!==501) throw Error('Invalid base catalog');
+  const originals = new Map(base.map(g=>[g.id,g]));
+  const ids = new Set(), paths = new Set(), names = new Set(), slugs = new Set();
+  const titleKey = g => g.title.toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const pathKey = g => new URL(g.url).pathname.replaceAll('/','');
+  const reserve = g => {
+    ids.add(g.id); paths.add(pathKey(g)); names.add(titleKey(g)); slugs.add(g.slug);
+  };
+  base.forEach(reserve);
+  const ranked = new Map();
+  // Preserve order within each publisher list. Most Played and Hot get two slots each.
+  const queues = lists.map(list=>list.slice());
+  while (queues.slice(0,4).some(q=>q.length)) {
+    for (const i of [0,1,2,0,1,3]) {
+      const game = queues[i].shift();
+      if (game && !ranked.has(game.id)) ranked.set(game.id,game);
+    }
+  }
+  const chosen = new Map(originals);
+  function add(g) {
+    if (chosen.size>=1001 || ids.has(g.id) || slugs.has(g.slug) ||
+        paths.has(pathKey(g)) || names.has(titleKey(g))) return false;
+    reserve(g);
+    chosen.set(g.id,g);
+    return true;
+  }
+  for (const category of ['.IO','3D','Action','Racing','Shooting','Puzzles','Hypercasual','Adventure']) {
+    let count=0;
+    for (const g of category==='.IO'?lists[4]:ranked.values()) {
+      if (g.category===category && add(g) && ++count===8) break;
+    }
+  }
+  for (const g of ranked.values()) add(g);
+  if (chosen.size!==1001) throw Error('Incomplete selection');
+  const order = new Map([...ranked.keys()].map((id,i)=>[id,i]));
+  return [...chosen.values()].sort((a,b)=>(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity) || Number(b.id)-Number(a.id))
+    .map((game,i)=>{
+      const {id,title,slug,category,thumb,url,width,height}=game;
+      return {id,title,slug,category,thumb,url,width,height,original:originals.has(id),rank:i+1,featured:i<60};
+    });
+}
+async function main() {
+  const previous = JSON.parse(await fs.readFile(OUTPUT,'utf8'));
+  const lists = await Promise.all(sources.map(readList));
+  if (lists.some(list=>!list.length) && previous.length===1001) {
+    console.warn('Feed unavailable, using last complete catalog');
+    return;
+  }
+  const games=build(previous,lists);
+  await fs.writeFile(OUTPUT+'.tmp',JSON.stringify(games)+'\n');
+  await fs.rename(OUTPUT+'.tmp',OUTPUT);
+}
+if (require.main===module) main().catch(error=>{console.error(error);process.exitCode=1});
+module.exports={normalize,build};

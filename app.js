@@ -56,7 +56,7 @@ function normalize(rows) {
     if (!/^[\w-]+$/.test(rawId) || !title || !url || !thumb || seen.has(id) || urls.has(url)) return [];
     seen.add(id);
     urls.add(url);
-    return [{ id, title, url, thumb, hot:row.hot === true, category:String(row.category || 'Other').trim() || 'Other',
+    return [{ id, title, url, thumb, rank:Number(row.rank)||Infinity, featured:row.featured===true, category:String(row.category || 'Other').trim() || 'Other',
       width:dimension(row.width,800), height:dimension(row.height,600) }];
   });
 }
@@ -80,7 +80,7 @@ async function loadGames() {
     try {
       const games = await fetchCatalog(source);
       if (version !== loadVersion) return;
-      allGames = games;
+      allGames = games.sort((a,b)=>Number(b.featured)-Number(a.featured) || a.rank-b.rank);
       if (!games.some(game => game.category === selectedCategory)) selectedCategory = 'All';
       loadState = 'ready';
       render();
@@ -95,7 +95,7 @@ async function loadGames() {
   render();
 }
 function renderCategories() {
-  const names = [...new Set(allGames.map(g => g.category))].filter(name => !/^\.?io$/i.test(name.trim())).sort((a,b) =>
+  const names = [...new Set(allGames.map(g => g.category))].sort((a,b) =>
     labelFor(a).localeCompare(labelFor(b)));
   categories.replaceChildren();
   for (const name of ['All', ...names]) {
@@ -132,28 +132,41 @@ function visibleGames() {
   let games = allGames.filter(g => (selectedCategory === 'All' || g.category === selectedCategory)
     && g.title.toLocaleLowerCase().includes(term));
   if (selectedView === 'profile') games = games.filter(g => favorites.has(g.id));
-  if (selectedView === 'trending') games.sort((a,b) => Number(b.hot) - Number(a.hot) || (Number(plays[b.id]) || 0) - (Number(plays[a.id]) || 0));
-  // The feed's source order is newest first.
+  if (selectedView === 'new') games.sort((a,b)=>Number(b.id.slice(3))-Number(a.id.slice(3)));
   return games;
 }
-function render() {
+const more = $('more');
+const batch = 60;
+let results = [], shown = 0;
+function appendBatch(limit) {
+  const fragment = document.createDocumentFragment();
+  const end = Math.min(limit,results.length);
+  for (;shown<end;shown++) fragment.append(createTile(results[shown]));
+  grid.append(fragment);
+  more.hidden = shown>=results.length;
+}
+more.onclick = () => appendBatch(shown+batch);
+function render(keepPage=false) {
   navButtons.forEach(b => {
     b.classList.toggle('active', b.id === selectedView);
     b.setAttribute('aria-pressed', String(b.id === selectedView));
   });
   renderCategories();
   const games = visibleGames();
-  const fragment = document.createDocumentFragment();
-  for (const game of games) fragment.append(createTile(game));
+  results = games;
+  const limit = keepPage===true ? Math.max(shown,batch) : batch;
+  shown=0;
+  grid.replaceChildren();
+  appendBatch(limit);
   if (!games.length && loadState === 'ready') {
     const message = document.createElement('p');
     message.textContent = selectedView === 'profile' ? 'Prek ♡ para lojës për ta ruajtur këtu.' : 'Nuk u gjet asnjë lojë.';
-    fragment.append(message);
+    grid.append(message);
   }
-  grid.replaceChildren(fragment);
+
   catalogInfo.textContent = loadState === 'loading' ? 'Loading games…'
     : loadState === 'error' ? 'Unable to load games. Please try again.'
-    : games.length + ' of ' + allGames.length + ' games';
+    : games.length + ' nga ' + allGames.length + ' lojëra';
   retry.hidden = loadState !== 'error';
 }
 navButtons.forEach(button => {
@@ -329,8 +342,9 @@ player.addEventListener('close', () => {
   clearExternal();
   currentGame = null;
   const focusId = returnFocus?.dataset.gameId;
-  render();
+  render(true);
   if (focusId) [...grid.querySelectorAll('button')].find(b => b.dataset.gameId === focusId)?.focus();
 });
 
 loadGames();
+

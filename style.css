@@ -101,3 +101,5 @@ dialog.player-dialog{inset:0;height:100vh;height:100dvh;overflow:hidden}
 .game-cover{max-height:88dvh;max-width:calc(100vw - 330px)}
 .play-game{grid-row:1;grid-column:2}
 }
+
+#more{display:block;margin:24px auto;padding:14px 32px;background:#092d49;color:#82fae9}

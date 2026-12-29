@@ -28,10 +28,12 @@ jobs:
         with:
           node-version: '22'
       - name: Fetch and validate catalog
+        if: github.event_name != 'push'
         run: node scripts/fetch-games.js
       - name: Validate publisher integration
         run: node scripts/test-publisher.cjs
       - name: Commit updated catalog
+        if: github.event_name != 'push'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"

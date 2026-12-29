@@ -1,7 +1,10 @@
 const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
 const path = require('node:path'), { normalize } = require('./fetch-games.js');
 const data = JSON.parse(fs.readFileSync(path.join(__dirname,'..','games.json')));
-assert.ok(data.length >= 501);
+assert.equal(data.length,1001);
+for(const k of ['id','slug','url']) assert.equal(new Set(data.map(g=>g[k])).size,data.length);
+assert.equal(data.filter(g=>g.original).length,501);
+assert.ok(data.every((g,i)=>g.rank===i+1 && g.featured===(i<60)));
 const sample = data[0];
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const introMarkup=html.match(/<div id="gameIntro"[^>]*>([\s\S]*?)<\/div>/)[1];
@@ -28,7 +31,7 @@ class E {
  close(){this.open=false;this.events.close?.()}
  click(){return this.onclick?.()}
 }
-const ids=['grid','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+const ids=['grid','more','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
 ids.forEach(id=>els.set(id,new E('div',id)));
 els.get('fullscreenControls').hidden=true;
 const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
@@ -41,13 +44,20 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'),ctx);
 setImmediate(async()=>{
  const grid=els.get('grid'), player=els.get('player'), stage=els.get('gameStage');
  const frame=()=>stage.children.find(e=>e.tagName==='IFRAME');
- assert.equal(grid.children.length,data.length);
- assert.equal(els.get('catalogInfo').textContent, data.length + ' of ' + data.length + ' games');
- assert.ok(!els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'hide .IO category');
+ assert.equal(grid.children.length,60);
+ assert.equal(els.get('catalogInfo').textContent, data.length + ' nga ' + data.length + ' lojëra');
+ assert.ok(els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'show .IO category');
  assert.ok(grid.children.every(t=>!t.children.some(e=>e.className==='game-name')), 'no name strips');
  assert.ok(grid.children.every(t=>t.dataset.gameId.startsWith('gm-')));
  assert.equal(frame(),undefined);
+ assert.ok(grid.children.every((t,i)=>t.dataset.gameId==='gm-'+data[i].id && t.children[0].loading==='lazy'));
+ for(let i=0;i<16;i++) els.get('more').click();
+ assert.equal(grid.children.length,1001);
+ assert.equal(els.get('more').hidden,true);
  els.get('search').click();
+ els.get('query').value=data.at(-1).title;
+ els.get('query').events.input();
+ assert.ok(grid.children.some(g=>g.dataset.gameId==='gm-'+data.at(-1).id));
  els.get('query').value=sample.title;
  els.get('query').events.input();
  assert.ok(grid.children.length>=1);
@@ -103,7 +113,7 @@ setImmediate(async()=>{
  player.close();
  assert.equal(frame(),undefined,'iframe removed when game is closed');
  els.get('profile').click();assert.equal(grid.children.length,1);
- els.get('home').click();assert.equal(grid.children.length,data.length);
+ els.get('home').click();assert.equal(grid.children.length,60);
  grid.children[1].click();
  assert.equal(els.get('gameCover').src,data[1].thumb);
  assert.equal(els.get('gameBackdrop').src,data[1].thumb);
@@ -112,7 +122,8 @@ setImmediate(async()=>{
  const category = sample.category;
  const label = ({Puzzles:'Puzzle', Shooting:'Shooter', Hypercasual:'Casual'})[category] || category;
  els.get('categoryList').children.find(e=>e.textContent===label).click();
- assert.equal(grid.children.length,data.filter(g=>g.category===category).length);
+ assert.equal(grid.children.length,Math.min(60,data.filter(g=>g.category===category).length));
  assert.equal(frame(),undefined);
  console.log('PASS: ' + data.length + ' official tiles, categories, search, favorites, no preloaded iframe, official unmodified URL, automatic native fullscreen, viewport fallback, closing, same-category suggestions, safe URL and duplicate validation.');
 });
+
