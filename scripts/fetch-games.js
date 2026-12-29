@@ -97,7 +97,7 @@ function build(previous, lists) {
       if (game && !ranked.has(game.id)) ranked.set(game.id,game);
     }
   }
-  const chosen = new Map(originals);
+  const chosen = new Map(base.map(g=>[g.id,{...g,original:true}]));
   function add(g) {
     if (chosen.size>=1001 || ids.has(g.id) || slugs.has(g.slug) ||
         paths.has(pathKey(g)) || names.has(titleKey(g))) return false;
@@ -113,11 +113,22 @@ function build(previous, lists) {
   }
   for (const g of ranked.values()) add(g);
   if (chosen.size!==1001) throw Error('Incomplete selection');
-  const order = new Map([...ranked.keys()].map((id,i)=>[id,i]));
-  return [...chosen.values()].sort((a,b)=>(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity) || Number(b.id)-Number(a.id))
+  return rankGames([...chosen.values()], lists);
+}
+
+// Weighted reciprocal rank fusion over the four global feeds only.
+function rankGames(games, lists) {
+  const scores = new Map();
+  [1.4, 1.25, 1, 0.65].forEach((weight, source) => {
+    lists[source].forEach(({id}, index) => {
+      scores.set(id, (scores.get(id) || 0) + weight / (60 + index));
+    });
+  });
+  return games.slice().sort((a,b) => (scores.get(b.id)||0) - (scores.get(a.id)||0)
+    || Number(b.id)-Number(a.id))
     .map((game,i)=>{
       const {id,title,slug,category,thumb,url,width,height}=game;
-      return {id,title,slug,category,thumb,url,width,height,original:originals.has(id),rank:i+1,featured:i<60};
+      return {id,title,slug,category,thumb,url,width,height,original:game.original===true,rank:i+1,featured:i<60};
     });
 }
 async function main() {
@@ -132,4 +143,4 @@ async function main() {
   await fs.rename(OUTPUT+'.tmp',OUTPUT);
 }
 if (require.main===module) main().catch(error=>{console.error(error);process.exitCode=1});
-module.exports={normalize,build};
+module.exports={normalize,build,rankGames};

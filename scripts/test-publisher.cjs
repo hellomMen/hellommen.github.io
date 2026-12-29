@@ -6,6 +6,8 @@ for(const k of ['id','slug','url']) assert.equal(new Set(data.map(g=>g[k])).size
 assert.equal(data.filter(g=>g.original).length,501);
 assert.ok(data.every((g,i)=>g.rank===i+1 && g.featured===(i<60)));
 const sample = data[0];
+const {rankGames}=require('./fetch-games.js');
+assert.equal(rankGames(data.slice(0,2),[[data[0]],[data[1]],[data[1]],[]])[0].id,data[1].id);
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const introMarkup=html.match(/<div id="gameIntro"[^>]*>([\s\S]*?)<\/div>/)[1];
 assert.match(introMarkup,/<img id="gameCover"[^>]*>/);
@@ -45,7 +47,7 @@ setImmediate(async()=>{
  const grid=els.get('grid'), player=els.get('player'), stage=els.get('gameStage');
  const frame=()=>stage.children.find(e=>e.tagName==='IFRAME');
  assert.equal(grid.children.length,60);
- assert.equal(els.get('catalogInfo').textContent, data.length + ' nga ' + data.length + ' lojëra');
+ assert.equal(els.get('catalogInfo').textContent, data.length + ' of ' + data.length + ' games');
  assert.ok(els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'show .IO category');
  assert.ok(grid.children.every(t=>!t.children.some(e=>e.className==='game-name')), 'no name strips');
  assert.ok(grid.children.every(t=>t.dataset.gameId.startsWith('gm-')));

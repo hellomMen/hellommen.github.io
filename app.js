@@ -166,7 +166,7 @@ function render(keepPage=false) {
 
   catalogInfo.textContent = loadState === 'loading' ? 'Loading games…'
     : loadState === 'error' ? 'Unable to load games. Please try again.'
-    : games.length + ' nga ' + allGames.length + ' lojëra';
+    : games.length + ' of ' + allGames.length + ' games';
   retry.hidden = loadState !== 'error';
 }
 navButtons.forEach(button => {
