@@ -7,6 +7,9 @@ permissions:
   contents: read
 jobs:
   test:
+    strategy:
+      matrix:
+        part: [0,1,2,3,4,5,6,7]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -14,7 +17,7 @@ jobs:
       - run: |
           node <<'NODE'
           const {chromium}=require('playwright-core');
-          const games=[["39580","https://html5.gamemonetize.co/1qsqdeuhlrbf6a792jl7x08k8nkdzl5x/"],["39579","https://html5.gamemonetize.co/rnngyjz7c618y4crj6eunvne8gm7stpw/"],["37551","https://html5.gamemonetize.co/osw5w1fhw2dt4lzlnw96se4v5sw8vmxs/"],["37134","https://html5.gamemonetize.co/lcw5kj735t9wseirvvxd5rtdj2jx5d1m/"],["35748","https://html5.gamemonetize.co/payn1ec80jcovst0n8taikjzn6xteqd2/"],["35716","https://html5.gamemonetize.co/utagaibvfznnd8uv6mia0spy81mlubxy/"],["34896","https://html5.gamemonetize.co/46jiqbgtn5c2q2r0wvvld9uodd63vxur/"],["34445","https://html5.gamemonetize.co/r8cbz6fzaaeki3m0logah9z9d48zft4t/"],["34369","https://html5.gamemonetize.co/15xmgy0og4ojairdvytqcm0je1zv5xzz/"],["33059","https://html5.gamemonetize.co/cp974vc56hy4rr4732500z5n3c04aefh/"],["31612","https://html5.gamemonetize.co/gmyo0eoy41wbibg657zurkl3zio5nt8f/"],["31558","https://html5.gamemonetize.co/fbdxl3fqrfnce405bag3rkhb9zyc7gxm/"],["30992","https://html5.gamemonetize.co/ng5uppghvrf634jdlnfwu7u9m00j5yyx/"],["30439","https://html5.gamemonetize.co/cmqty6741av9dx7dxsfw7yulhj45qqgr/"],["29064","https://html5.gamemonetize.co/3i3r6o3wtan90k2tdtvngpnu8o3f7o5a/"],["28888","https://html5.gamemonetize.co/7cno37tfianlivq29hanilqqtqak2ghv/"],["21799","https://html5.gamemonetize.co/73nw81jfdltdtworszz9lwx0ob56kfg3/"],["21268","https://html5.gamemonetize.co/40k8j56x3pulgeryv9jnmhxgtxze2sdx/"],["20903","https://html5.gamemonetize.co/zkfxfftv55x7c8chuur21oyv6vb2vrmh/"],["18915","https://html5.gamemonetize.co/3l5csksyuv9gve1geaqi118ymtgik08a/"],["1110","https://html5.gamemonetize.co/vprj427n2nce955l5x81ewf1t3hohmfd/"]];
+          const games=[["39589","https://html5.gamemonetize.co/qfpwfz1tomnc0e5k7kl1g93p8bw16gzb/"],["39588","https://html5.gamemonetize.co/o1zgzbicoz4n678qgwstw2ndm8i8f87p/"],["39587","https://html5.gamemonetize.co/l5dpq42avjgk2zhc5k5lxudwze9slai7/"],["39584","https://html5.gamemonetize.co/4iipiusz5ax4ocydarm8du5nwmzluofq/"],["39581","https://html5.gamemonetize.co/ggb66ixtpxwnks7jngrclfdwknpn6yaq/"],["39578","https://html5.gamemonetize.co/650r4ahmmde6zh4uudnifmy9c1ly4et0/"],["39577","https://html5.gamemonetize.co/g7n9mo742wj0nij3gqfggeykbeo8ji5z/"],["39575","https://html5.gamemonetize.co/cdbdon34qc2x9gvgdst2qg1oonqgwseb/"],["39573","https://html5.gamemonetize.co/4jcg1q9v419be5tc8ei6k6x8rey46wu0/"],["39571","https://html5.gamemonetize.co/svodpakl01pxxwihhy4a5ob54ugu26jb/"],["39569","https://html5.gamemonetize.co/bmld4l6cfma0pj0lj3g4hl2pxdkews9v/"],["39568","https://html5.gamemonetize.co/8rvylw8o88om6j2he8n17c9e5jp5x7bz/"],["39567","https://html5.gamemonetize.co/5085l7f8kbuui8zlc777xt28ks1m9y66/"],["37551","https://html5.gamemonetize.co/osw5w1fhw2dt4lzlnw96se4v5sw8vmxs/"],["35748","https://html5.gamemonetize.co/payn1ec80jcovst0n8taikjzn6xteqd2/"],["34896","https://html5.gamemonetize.co/46jiqbgtn5c2q2r0wvvld9uodd63vxur/"],["33059","https://html5.gamemonetize.co/cp974vc56hy4rr4732500z5n3c04aefh/"],["31931","https://html5.gamemonetize.co/ehnw198451t7cygffbjrs4ac50ue011k/"],["31612","https://html5.gamemonetize.co/gmyo0eoy41wbibg657zurkl3zio5nt8f/"],["31558","https://html5.gamemonetize.co/fbdxl3fqrfnce405bag3rkhb9zyc7gxm/"],["30992","https://html5.gamemonetize.co/ng5uppghvrf634jdlnfwu7u9m00j5yyx/"],["30439","https://html5.gamemonetize.co/cmqty6741av9dx7dxsfw7yulhj45qqgr/"],["29064","https://html5.gamemonetize.co/3i3r6o3wtan90k2tdtvngpnu8o3f7o5a/"],["28956","https://html5.gamemonetize.co/yr9mf562kof41vm1emecwl7ddfpth8oi/"],["28888","https://html5.gamemonetize.co/7cno37tfianlivq29hanilqqtqak2ghv/"],["23122","https://html5.gamemonetize.co/d89xoa5vwjfi6eahslogws3serm4e2y7/"],["21799","https://html5.gamemonetize.co/73nw81jfdltdtworszz9lwx0ob56kfg3/"],["21268","https://html5.gamemonetize.co/40k8j56x3pulgeryv9jnmhxgtxze2sdx/"],["20903","https://html5.gamemonetize.co/zkfxfftv55x7c8chuur21oyv6vb2vrmh/"],["18915","https://html5.gamemonetize.co/3l5csksyuv9gve1geaqi118ymtgik08a/"],["2014","https://html5.gamemonetize.co/27nearxm0w8ub4nq42r398fmj9yebkye/"]].filter((_,i)=>i%8===${{ matrix.part }});
           (async()=>{
             const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--autoplay-policy=user-gesture-required']});
             let i=0;
@@ -22,20 +25,20 @@ jobs:
               while(i<games.length){
                 const [id,url]=games[i++];
                 if(!/^https:\/\/html5\.gamemonetize\.(co|com|games)\/[a-z0-9]+\/?$/i.test(url))continue;
-                const p=await browser.newPage({viewport:{width:800,height:600},deviceScaleFactor:0.2});
+                const p=await browser.newPage({viewport:{width:800,height:600},deviceScaleFactor:0.22});
                 const errors=[];
                 p.on('dialog',async d=>{errors.push(d.message().slice(0,90));await d.dismiss()});
                 p.on('pageerror',e=>errors.push(e.message.slice(0,90)));
                 try{
                   await p.goto(url,{waitUntil:'domcontentloaded',timeout:15000});
-                  await p.waitForTimeout(11500);
-                  const shot=await p.screenshot({type:'jpeg',quality:55,timeout:4000});
+                  await p.waitForTimeout(21000);
+                  const shot=await p.screenshot({type:'jpeg',quality:55,timeout:18000});
                   console.log('RESULT',id,JSON.stringify(errors.slice(0,2)),(await p.title()).slice(0,80));
                   console.log('PIC',id,shot.toString('base64'));
                 }catch(e){console.log('FAIL',id,e.message.slice(0,100))}
                 finally{await p.close()}
               }
             }
-            await Promise.all([go(),go(),go()]);await browser.close()
+            await Promise.all([go(),go()]);await browser.close()
           })()
           NODE
