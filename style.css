@@ -110,7 +110,6 @@ dialog.player-dialog,.stage{overscroll-behavior:none}
 #loadNotice button{min-width:44px;min-height:44px;padding:6px 10px;border-radius:16px;color:#092d49;background:#85ffec;font-weight:bold}
 #loadNotice #dismissNotice{background:transparent;color:white;font-size:22px}
 @media (pointer:coarse){
-  #query{font-size:16px}
   .stage button{touch-action:manipulation}
 }
 @media (max-height:520px) and (orientation:landscape){
@@ -132,3 +131,10 @@ dialog.player-dialog,.stage{overscroll-behavior:none}
 .site-footer{display:flex;justify-content:center;margin:24px 0 0;padding:8px 0 6px;font:500 12px Arial,sans-serif}
 .site-footer a{color:#28596a;text-decoration:underline;text-underline-offset:3px;padding:8px 12px}
 .site-footer a:focus-visible{outline:2px solid #008fb4;outline-offset:2px;border-radius:6px}
+
+/* Rounded search field matching the Rollzivo cover art. */
+#query{display:block;width:97.2%;margin:0 1.4% var(--gap);min-height:clamp(58px,14.6vw,84px);padding:12px clamp(19px,4.8vw,42px);background:#fff;border:1px solid #eaf5f5;border-radius:clamp(20px,4.5vw,34px);box-shadow:0 9px 24px #00517338;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;font-size:clamp(20px,5.2vw,32px);font-weight:800;letter-spacing:-.025em;color:#092d49;line-height:1.2;appearance:none;-webkit-appearance:none}
+#query::placeholder{color:#8098ae;opacity:1}
+#query:focus{outline:0;box-shadow:0 9px 24px #00517338,0 0 0 2px #008fb45e}
+#query:focus-visible{outline:2px solid #008fb4;outline-offset:2px}
+#query::-webkit-search-cancel-button{cursor:pointer}
