@@ -115,3 +115,19 @@ nav:has(#home.active) #start{background:#10f3d8;color:#0c1240;height:72%;box-sha
  #playGame{width:clamp(124px,30vw,186px);height:48px;font-size:24px;margin:0 12px}
  #gameStage{--edge:8px;--key:44px}
 }
+
+/* Room between game covers, without resizing the navigation. */
+#grid,#restGrid,.strip{gap:clamp(14px,1.7vw,28px)}
+#grid>button,#restGrid>button,.strip button{box-shadow:0 8px 16px -6px #003f525c}
+@media(min-width:721px) and (max-width:1199px){
+ #grid.hero{gap:1.6vw}
+}
+@media(max-width:720px){
+ #grid,#restGrid,.strip{margin-inline:1.115vw;gap:4.115vw}
+ #grid,#restGrid{grid-auto-rows:27.8467vw;grid-auto-flow:row dense}
+ #grid>button:nth-child(n),#restGrid>button:nth-child(n),.strip button{border-radius:4.115vw;box-shadow:0 2.2vw 3vw -1vw #004e6059}
+ #grid.hero>button:nth-child(8),#grid:not(.hero)>button:is(:nth-child(9n+1),:nth-child(9n+8)):nth-last-child(n+2),#restGrid>button:is(:nth-child(9n+1),:nth-child(9n+8)):nth-last-child(n+2){
+   grid-column:span 2;grid-row:span 2
+ }
+ .catalog-bar{margin-bottom:4.115vw}
+}
