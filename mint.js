@@ -2,6 +2,339 @@
 
 const GAME_HOSTS = ['html5.gamemonetize.com', 'html5.gamemonetize.co', 'html5.gamemonetize.games'];
 const IMAGE_HOSTS = ['img.gamemonetize.com', 'img.gamemonetize.co'];
+const priorityGames = [
+  {
+    "id": "39590",
+    "title": "KEEL POP!",
+    "slug": "keel-pop-39590",
+    "category": "Puzzles",
+    "thumb": "https://img.gamemonetize.com/jocgrr3kuq8wo62jejam9tcrhdnrh5ty/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/jocgrr3kuq8wo62jejam9tcrhdnrh5ty/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "39588",
+    "title": "Rumble Trail",
+    "slug": "rumble-trail-39588",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/o1zgzbicoz4n678qgwstw2ndm8i8f87p/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/o1zgzbicoz4n678qgwstw2ndm8i8f87p/",
+    "width": 120,
+    "height": 720
+  },
+  {
+    "id": "39589",
+    "title": "Nitronight",
+    "slug": "nitronight-39589",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/qfpwfz1tomnc0e5k7kl1g93p8bw16gzb/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/qfpwfz1tomnc0e5k7kl1g93p8bw16gzb/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "39586",
+    "title": "Brrgains R Ice",
+    "slug": "brrgains-r-ice-39586",
+    "category": "Adventure",
+    "thumb": "https://img.gamemonetize.com/i0x6dz3b60dbdp0p8bjdexaukvllmihi/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/i0x6dz3b60dbdp0p8bjdexaukvllmihi/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "39585",
+    "title": "Demolition derby bash",
+    "slug": "demolition-derby-bash-39585",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/ir8ux5493h1kwzsht0fpbqkap1wk6hyf/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/ir8ux5493h1kwzsht0fpbqkap1wk6hyf/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "39584",
+    "title": "Undertow: Rising Tides",
+    "slug": "undertow-rising-tides-39584",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/4iipiusz5ax4ocydarm8du5nwmzluofq/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/4iipiusz5ax4ocydarm8du5nwmzluofq/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "39583",
+    "title": "Sprayfin Rivals",
+    "slug": "sprayfin-rivals-39583",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/v9va92no29woyeh3ojst7dr5s01t8j8l/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/v9va92no29woyeh3ojst7dr5s01t8j8l/",
+    "width": 960,
+    "height": 540
+  },
+  {
+    "id": "39582",
+    "title": "SWAT Outpost 3D",
+    "slug": "swat-outpost-3d-39582",
+    "category": "Shooting",
+    "thumb": "https://img.gamemonetize.com/gcxzobb0mpr65bsi4hh9qny46yr3fqqs/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/gcxzobb0mpr65bsi4hh9qny46yr3fqqs/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "39580",
+    "title": "Sofalanche",
+    "slug": "sofalanche-39580",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/1qsqdeuhlrbf6a792jl7x08k8nkdzl5x/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/1qsqdeuhlrbf6a792jl7x08k8nkdzl5x/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "39579",
+    "title": "Evolution Simulator",
+    "slug": "evolution-simulator-39579",
+    "category": "Adventure",
+    "thumb": "https://img.gamemonetize.com/rnngyjz7c618y4crj6eunvne8gm7stpw/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/rnngyjz7c618y4crj6eunvne8gm7stpw/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "39577",
+    "title": "Blackout Inn",
+    "slug": "blackout-inn-39577",
+    "category": "Shooting",
+    "thumb": "https://img.gamemonetize.com/g7n9mo742wj0nij3gqfggeykbeo8ji5z/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/g7n9mo742wj0nij3gqfggeykbeo8ji5z/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "39576",
+    "title": "City Runner Dash",
+    "slug": "city-runner-dash-39576",
+    "category": "Hypercasual",
+    "thumb": "https://img.gamemonetize.com/ad4h3cqnv164pdohliwa2b6zcugo0k5g/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/ad4h3cqnv164pdohliwa2b6zcugo0k5g/",
+    "width": 960,
+    "height": 640
+  },
+  {
+    "id": "39575",
+    "title": "Mumbai Rush: Tuk Tuk 3D",
+    "slug": "mumbai-rush-tuk-tuk-3d-39575",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/cdbdon34qc2x9gvgdst2qg1oonqgwseb/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/cdbdon34qc2x9gvgdst2qg1oonqgwseb/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "39574",
+    "title": "Blocky 3D Tycoon",
+    "slug": "blocky-3d-tycoon-39574",
+    "category": "Hypercasual",
+    "thumb": "https://img.gamemonetize.com/lx6spufe3cv7lbei6axhu6uu5m1wxsrm/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/lx6spufe3cv7lbei6axhu6uu5m1wxsrm/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "39572",
+    "title": "Duckturn Bay",
+    "slug": "duckturn-bay-39572",
+    "category": "Puzzles",
+    "thumb": "https://img.gamemonetize.com/1f8tttd3mbyhmstk4w2wgpvdeejdnm79/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/1f8tttd3mbyhmstk4w2wgpvdeejdnm79/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "39571",
+    "title": "SIEGE BREAK",
+    "slug": "siege-break-39571",
+    "category": "Adventure",
+    "thumb": "https://img.gamemonetize.com/svodpakl01pxxwihhy4a5ob54ugu26jb/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/svodpakl01pxxwihhy4a5ob54ugu26jb/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "39570",
+    "title": "Sector Zero Owerwatch",
+    "slug": "sector-zero-owerwatch-39570",
+    "category": "Shooting",
+    "thumb": "https://img.gamemonetize.com/eowwkb449bo6x9itlrw239g7gvn00d9w/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/eowwkb449bo6x9itlrw239g7gvn00d9w/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "39569",
+    "title": "Clutch Riot",
+    "slug": "clutch-riot-39569",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/bmld4l6cfma0pj0lj3g4hl2pxdkews9v/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/bmld4l6cfma0pj0lj3g4hl2pxdkews9v/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "39568",
+    "title": "SWAT OPS: Bodycamera",
+    "slug": "swat-ops-bodycamera-39568",
+    "category": "Shooting",
+    "thumb": "https://img.gamemonetize.com/8rvylw8o88om6j2he8n17c9e5jp5x7bz/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/8rvylw8o88om6j2he8n17c9e5jp5x7bz/",
+    "width": 1366,
+    "height": 768
+  },
+  {
+    "id": "39567",
+    "title": "Mr. Green",
+    "slug": "mr-green-39567",
+    "category": "Adventure",
+    "thumb": "https://img.gamemonetize.com/5085l7f8kbuui8zlc777xt28ks1m9y66/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/5085l7f8kbuui8zlc777xt28ks1m9y66/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "34369",
+    "title": "Obby Rescue",
+    "slug": "obby-rescue-34369",
+    "category": "Hypercasual",
+    "thumb": "https://img.gamemonetize.com/15xmgy0og4ojairdvytqcm0je1zv5xzz/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/15xmgy0og4ojairdvytqcm0je1zv5xzz/",
+    "width": 480,
+    "height": 800
+  },
+  {
+    "id": "31931",
+    "title": "Granny Chapter 3 High School",
+    "slug": "granny-chapter-3-high-school-31931",
+    "category": "Action",
+    "thumb": "https://img.gamemonetize.com/ehnw198451t7cygffbjrs4ac50ue011k/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/ehnw198451t7cygffbjrs4ac50ue011k/",
+    "width": 900,
+    "height": 600
+  },
+  {
+    "id": "30439",
+    "title": "Mini Bartender Game",
+    "slug": "mini-bartender-game-30439",
+    "category": "Clicker",
+    "thumb": "https://img.gamemonetize.com/cmqty6741av9dx7dxsfw7yulhj45qqgr/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/cmqty6741av9dx7dxsfw7yulhj45qqgr/",
+    "width": 550,
+    "height": 750
+  },
+  {
+    "id": "34445",
+    "title": "The Gungame",
+    "slug": "the-gungame-34445",
+    "category": "Hypercasual",
+    "thumb": "https://img.gamemonetize.com/r8cbz6fzaaeki3m0logah9z9d48zft4t/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/r8cbz6fzaaeki3m0logah9z9d48zft4t/",
+    "width": 1100,
+    "height": 600
+  },
+  {
+    "id": "1110",
+    "title": "Geometry Dash Bloodbath",
+    "slug": "geometry-dash-bloodbath-1110",
+    "category": "Arcade",
+    "thumb": "https://img.gamemonetize.com/vprj427n2nce955l5x81ewf1t3hohmfd/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/vprj427n2nce955l5x81ewf1t3hohmfd/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "31612",
+    "title": "Mad Max Zombie Arena",
+    "slug": "mad-max-zombie-arena-31612",
+    "category": "Racing",
+    "thumb": "https://img.gamemonetize.com/gmyo0eoy41wbibg657zurkl3zio5nt8f/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/gmyo0eoy41wbibg657zurkl3zio5nt8f/",
+    "width": 900,
+    "height": 550
+  },
+  {
+    "id": "28956",
+    "title": "NextBoot Horror Online",
+    "slug": "nextboot-horror-online-28956",
+    "category": "Adventure",
+    "thumb": "https://img.gamemonetize.com/yr9mf562kof41vm1emecwl7ddfpth8oi/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/yr9mf562kof41vm1emecwl7ddfpth8oi/",
+    "width": 800,
+    "height": 600
+  },
+  {
+    "id": "39501",
+    "title": "Relaxing Games Cozy Fun",
+    "slug": "relaxing-games-cozy-fun-39501",
+    "category": "Puzzles",
+    "thumb": "https://img.gamemonetize.com/0tyrx01o7y4sygzdu327hak4ksxbcu37/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/0tyrx01o7y4sygzdu327hak4ksxbcu37/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "30992",
+    "title": "Fishing Life",
+    "slug": "fishing-life-30992",
+    "category": "Clicker",
+    "thumb": "https://img.gamemonetize.com/ng5uppghvrf634jdlnfwu7u9m00j5yyx/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/ng5uppghvrf634jdlnfwu7u9m00j5yyx/",
+    "width": 750,
+    "height": 1624
+  },
+  {
+    "id": "35716",
+    "title": "Fruit Jam Master",
+    "slug": "fruit-jam-master-35716",
+    "category": "Puzzles",
+    "thumb": "https://img.gamemonetize.com/utagaibvfznnd8uv6mia0spy81mlubxy/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/utagaibvfznnd8uv6mia0spy81mlubxy/",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "id": "37134",
+    "title": "Variety Mecha",
+    "slug": "variety-mecha-37134",
+    "category": "Shooting",
+    "thumb": "https://img.gamemonetize.com/lcw5kj735t9wseirvvxd5rtdj2jx5d1m/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/lcw5kj735t9wseirvvxd5rtdj2jx5d1m/",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "33059",
+    "title": "Build Your Vehicle Run",
+    "slug": "build-your-vehicle-run-33059",
+    "category": "Hypercasual",
+    "thumb": "https://img.gamemonetize.com/cp974vc56hy4rr4732500z5n3c04aefh/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/cp974vc56hy4rr4732500z5n3c04aefh/",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "id": "31558",
+    "title": "Merge Gun Fps Shooting Zombie",
+    "slug": "merge-gun-fps-shooting-zombie-31558",
+    "category": "Shooting",
+    "thumb": "https://img.gamemonetize.com/fbdxl3fqrfnce405bag3rkhb9zyc7gxm/512x384.jpg",
+    "url": "https://html5.gamemonetize.co/fbdxl3fqrfnce405bag3rkhb9zyc7gxm/",
+    "width": 720,
+    "height": 1280
+  }
+];
+const excludedIds = new Set(["6234","20534"]);
 const CATALOG_SIZE = 689;
 const $ = id => document.getElementById(id);
 const grid = $('grid'), query = $('query'), categories = $('categoryList');
@@ -66,9 +399,10 @@ async function fetchCatalog(url) {
   try {
     const response = await fetch(url, {signal:controller.signal, cache:'no-cache'});
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    const games = normalize(await response.json());
+    const rows = await response.json();
+    const games = normalize(rows);
     if (games.length !== CATALOG_SIZE) throw new Error('Incomplete catalog');
-    return games;
+    return normalize([...priorityGames, ...rows].filter(g=>!excludedIds.has(String(g?.id))));
   } finally { clearTimeout(timeout); }
 }
 async function loadGames() {
@@ -80,7 +414,8 @@ async function loadGames() {
     try {
       const games = await fetchCatalog(source);
       if (version !== loadVersion) return;
-      const order=g=>covers.includes(g.id)?covers.indexOf(g.id):99;
+      const pinned=priorityGames.map(g=>'gm-'+g.id);
+      const order=g=>pinned.includes(g.id)?pinned.indexOf(g.id):pinned.length+(covers.includes(g.id)?covers.indexOf(g.id):99);
       allGames = games.sort((a,b)=>order(a)-order(b)||Number(b.featured)-Number(a.featured) || a.rank-b.rank);
       if (!games.some(game => game.category === selectedCategory)) selectedCategory = 'All';
       loadState = 'ready';
