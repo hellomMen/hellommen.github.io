@@ -2,8 +2,8 @@
 (() => {
   const measurementId = 'G-2H9LZMJP97';
   const key = 'rollzivo-analytics-consent-v1';
-  const notice = document.getElementById('analyticsNotice');
-  const settings = document.getElementById('analyticsSettings');
+  const preferencePage = document.getElementById('analyticsPreference');
+  const status = document.getElementById('analyticsStatus');
   let choice = null, started = false;
   try { choice = localStorage.getItem(key); } catch {}
   const privacySignal = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
@@ -31,7 +31,9 @@
   function select(value) {
     choice = value;
     try { localStorage.setItem(key,value); } catch {}
-    if (value === 'allow' && !privacySignal) start();
+    if (value === 'allow' && !privacySignal) {
+      if (!preferencePage) start();
+    }
     else {
       window['ga-disable-' + measurementId] = true;
       if (started) gtag('consent','update',consent(false));
@@ -43,18 +45,21 @@
         }
       }
     }
-    notice.hidden = true;
-    settings.hidden = false;
+    showPreference();
   }
   window.rollzivoTrackGame = game => {
     if (choice === 'decline' || privacySignal || !started) return;
     gtag('event','game_start',{game_id:String(game.id).slice(0,100),game_title:String(game.title).slice(0,100),game_category:String(game.category).slice(0,100),page_location:page});
   };
-  document.getElementById('analyticsAccept').onclick = () => select('allow');
-  document.getElementById('analyticsDecline').onclick = () => select('decline');
-  settings.onclick = () => { notice.hidden = false; settings.hidden = true; };
-  // Keep the catalog clear. Preferences are accessible from Privacy at any time.
-  notice.hidden = true;
-  settings.hidden = false;
-  start();
+  function showPreference() {
+    if (!status) return;
+    status.textContent = privacySignal ? 'Measurement is off because of your browser privacy setting.' : choice === 'decline' ? 'Measurement is off.' : choice === 'allow' ? 'Analytics cookies are allowed.' : 'Limited cookieless measurement is enabled.';
+  }
+  if (preferencePage) {
+    document.getElementById('analyticsAccept').onclick = () => select('allow');
+    document.getElementById('analyticsDecline').onclick = () => select('decline');
+    showPreference();
+  } else {
+    start();
+  }
 })();
