@@ -44,16 +44,6 @@ const priorityGames = [
     "height": 600
   },
   {
-    "id": "39585",
-    "title": "Demolition derby bash",
-    "slug": "demolition-derby-bash-39585",
-    "category": "Racing",
-    "thumb": "https://img.gamemonetize.com/ir8ux5493h1kwzsht0fpbqkap1wk6hyf/512x384.jpg",
-    "url": "https://html5.gamemonetize.co/ir8ux5493h1kwzsht0fpbqkap1wk6hyf/",
-    "width": 800,
-    "height": 600
-  },
-  {
     "id": "39584",
     "title": "Undertow: Rising Tides",
     "slug": "undertow-rising-tides-39584",
@@ -170,16 +160,6 @@ const priorityGames = [
     "category": "Shooting",
     "thumb": "https://img.gamemonetize.com/eowwkb449bo6x9itlrw239g7gvn00d9w/512x384.jpg",
     "url": "https://html5.gamemonetize.co/eowwkb449bo6x9itlrw239g7gvn00d9w/",
-    "width": 800,
-    "height": 600
-  },
-  {
-    "id": "39569",
-    "title": "Clutch Riot",
-    "slug": "clutch-riot-39569",
-    "category": "Racing",
-    "thumb": "https://img.gamemonetize.com/bmld4l6cfma0pj0lj3g4hl2pxdkews9v/512x384.jpg",
-    "url": "https://html5.gamemonetize.co/bmld4l6cfma0pj0lj3g4hl2pxdkews9v/",
     "width": 800,
     "height": 600
   },
@@ -334,7 +314,7 @@ const priorityGames = [
     "height": 1280
   }
 ];
-const excludedIds = new Set(["6234","20534"]);
+const excludedIds = new Set(["6234","20534","39585","39569"]);
 const CATALOG_SIZE = 689;
 const $ = id => document.getElementById(id);
 const grid = $('grid'), query = $('query'), categories = $('categoryList');
