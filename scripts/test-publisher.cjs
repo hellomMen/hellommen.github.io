@@ -68,7 +68,7 @@ setImmediate(async()=>{
  assert.doesNotMatch(html,/Top 100/);
  assert.equal(grid.children.length,60);
  assert.equal(els.get('catalogInfo').textContent, data.length + ' of ' + data.length + ' games');
- assert.ok(els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'show .IO category');
+ assert.ok(!els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'hide .IO category');
  assert.ok(grid.children.every(t=>!t.children.some(e=>e.className==='game-name')), 'no name strips');
  assert.ok(grid.children.every(t=>t.dataset.gameId.startsWith('gm-')));
  assert.equal(frame(),undefined);

@@ -95,7 +95,7 @@ async function loadGames() {
   render();
 }
 function renderCategories() {
-  const names = [...new Set(allGames.map(g => g.category))].sort((a,b) =>
+  const names = [...new Set(allGames.map(g => g.category))].filter(name => !/^\.?io$/i.test(name.trim())).sort((a,b) =>
     labelFor(a).localeCompare(labelFor(b)));
   categories.replaceChildren();
   for (const name of ['All', ...names]) {
