@@ -48,7 +48,7 @@ jobs:
       - name: Prepare static website
         run: |
           mkdir -p public
-          cp index.html style.css app.js ads.txt games.json public/
+          cp index.html style.css app.js mint.js mint.css covers.css analytics.js privacy.html ads.txt games.json public/
           touch public/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:
