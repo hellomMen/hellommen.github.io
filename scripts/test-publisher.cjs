@@ -45,7 +45,7 @@ class E {
  close(){this.open=false;this.events.close?.()}
  click(){return this.onclick?.()}
 }
-const ids=['retryGame','dismissNotice','loadNotice','grid','restGrid','restHeading','topHeading','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+const ids=['retryGame','dismissNotice','loadNotice','grid','restGrid','restHeading','savedGames','savedCount','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
 ids.forEach(id=>els.set(id,new E('div',id)));
 els.get('fullscreenControls').hidden=true;
 const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
@@ -65,7 +65,7 @@ setImmediate(async()=>{
  const grid=els.get('grid'), player=els.get('player'), stage=els.get('gameStage');
  const tiles=()=>[...grid.children,...els.get('restGrid').children];
  const frame=()=>stage.children.find(e=>e.tagName==='IFRAME');
- assert.equal(els.get('topHeading').hidden,false);
+ assert.doesNotMatch(html,/Top 100/);
  assert.equal(grid.children.length,60);
  assert.equal(els.get('catalogInfo').textContent, data.length + ' of ' + data.length + ' games');
  assert.ok(els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'show .IO category');
@@ -175,7 +175,15 @@ setImmediate(async()=>{
  player.querySelector('[data-favorite]').click();
  player.close();
  assert.equal(frame(),undefined,'iframe removed when game is closed');
- els.get('profile').click();assert.equal(grid.children.length,1);
+ assert.equal(els.get('savedCount').textContent,'1');
+ assert.ok(JSON.parse(ls.get('rollzivo-favorites')).includes('gm-'+sample.id));
+ els.get('savedGames').click();assert.equal(grid.children.length,1);
+ grid.children[0].click();
+ assert.equal(els.get('gameCover').src,sample.thumb);
+ player.querySelector('[data-favorite]').click();
+ player.close();
+ assert.equal(els.get('savedCount').textContent,'0');
+ els.get('savedGames').click();assert.equal(grid.children.length,60);
  els.get('home').click();assert.equal(grid.children.length,60);
  grid.children[1].click();
  assert.equal(els.get('gameCover').src,homeGames[1].thumb);

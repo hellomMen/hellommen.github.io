@@ -131,7 +131,10 @@ function visibleGames() {
   const term = query.value.trim().toLocaleLowerCase();
   let games = allGames.filter(g => (selectedCategory === 'All' || g.category === selectedCategory)
     && g.title.toLocaleLowerCase().includes(term));
-  if (selectedView === 'profile') games = games.filter(g => favorites.has(g.id));
+  if (selectedView === 'profile') {
+    const byId = new Map(games.map(g => [g.id,g]));
+    games = [...favorites].reverse().map(id => byId.get(id)).filter(Boolean);
+  }
 
   if (selectedView === 'new') games.sort((a,b)=>Number(b.id.slice(3))-Number(a.id.slice(3)));
   return games;
@@ -159,7 +162,7 @@ function appendBatch(limit) {
   const fragment = document.createDocumentFragment();
   const end = Math.min(limit,results.length);
   const rest = document.createDocumentFragment();
-  const split = !$('topHeading').hidden;
+  const split = splitCatalog;
   for (;shown<end;shown++) {
     const target = split && shown>=100 ? rest : fragment;
     target.append(createTile(results[shown]));
@@ -170,16 +173,23 @@ function appendBatch(limit) {
   loadSentinel.hidden = shown >= results.length;
   if (!loadSentinel.hidden) queueAutoLoad();
 }
+let splitCatalog = false;
+const savedGames = $('savedGames');
+savedGames.onclick = () => $(selectedView === 'profile' ? 'home' : 'profile').click();
+function updateSavedCount() {
+  $('savedCount').textContent = String(allGames.filter(g => favorites.has(g.id)).length);
+}
 function render(keepPage=false) {
+  updateSavedCount();
+  savedGames.setAttribute('aria-pressed', String(selectedView === 'profile'));
   navButtons.forEach(b => {
     b.classList.toggle('active', b.id === selectedView);
     b.setAttribute('aria-pressed', String(b.id === selectedView));
   });
   renderCategories();
   const games = visibleGames();
-  const showTop = selectedCategory === 'All' && !query.value.trim() &&
+  splitCatalog = selectedCategory === 'All' && !query.value.trim() &&
     !['profile','new'].includes(selectedView) && games.length >= 100;
-  $('topHeading').hidden = !showTop;
   restGrid.replaceChildren();
   results = games;
   const limit = keepPage===true ? Math.max(shown,batch) : batch;
@@ -188,7 +198,7 @@ function render(keepPage=false) {
   appendBatch(limit);
   if (!games.length && loadState === 'ready') {
     const message = document.createElement('p');
-    message.textContent = selectedView === 'profile' ? 'Prek ♡ para lojës për ta ruajtur këtu.' : 'Nuk u gjet asnjë lojë.';
+    message.textContent = selectedView === 'profile' ? 'Open a game and tap ♡ before playing to save it on this device.' : 'Nuk u gjet asnjë lojë.';
     grid.append(message);
   }
 
@@ -225,7 +235,7 @@ function updateFavorite() {
   if (!currentGame) return;
   const isSaved = favorites.has(currentGame.id);
   favoriteButton.setAttribute('aria-pressed', String(isSaved));
-  favoriteButton.setAttribute('aria-label', isSaved ? 'Hiq nga të preferuarat' : 'Ruaj si të preferuar');
+  favoriteButton.setAttribute('aria-label', isSaved ? 'Remove from Saved' : 'Save game');
 }
 const notice = $('loadNotice');
 function showProblem(message) {
@@ -382,6 +392,7 @@ favoriteButton.onclick = () => {
   if (favorites.has(currentGame.id)) favorites.delete(currentGame.id);
   else favorites.add(currentGame.id);
   writeStorage('rollzivo-favorites', [...favorites]);
+  updateSavedCount();
   updateFavorite();
 };
 player.addEventListener('close', () => {

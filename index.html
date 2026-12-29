@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#82fae9">
   <meta name="description" content="Luaj lojëra HTML5 falas në Rollzivo.">
   <title>Rollzivo</title>
-  <link rel="stylesheet" href="style.css?v=play-13">
-  <script src="app.js?v=play-13" defer></script>
+  <link rel="stylesheet" href="style.css?v=saved-14">
+  <script src="app.js?v=saved-14" defer></script>
 </head>
 <body>
 <main>
@@ -23,9 +23,14 @@
   <section id="filters" aria-label="Kategoritë">
     <div id="categoryList" class="category-list"></div>
   </section>
-  <div id="catalogInfo" class="catalog-info" role="status" aria-live="polite"></div>
+  <div class="catalog-bar">
+    <div id="catalogInfo" class="catalog-info" role="status" aria-live="polite"></div>
+    <button id="savedGames" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 4 13C-2 6 6 0 12 7 18 0 26 6 20 13Z"/></svg>
+      Saved <span id="savedCount">0</span>
+    </button>
+  </div>
   <button id="retry" class="pill" hidden>Provo përsëri</button>
-  <h2 id="topHeading" hidden>Top 100</h2>
   <div id="grid" aria-label="Lojërat"></div>
   <h2 id="restHeading" hidden>More games</h2>
   <div id="restGrid" aria-labelledby="restHeading" hidden></div>

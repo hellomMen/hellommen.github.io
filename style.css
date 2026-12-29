@@ -101,7 +101,7 @@ dialog.player-dialog{inset:0;height:100vh;height:100dvh;overflow:hidden}
 
 #loadSentinel{height:1px;pointer-events:none}
 
-#topHeading,#restHeading{margin:0 1.4% 12px;font-size:clamp(19px,5vw,24px);font-weight:800;letter-spacing:-.5px}
+#restHeading{margin:0 1.4% 12px;font-size:clamp(19px,5vw,24px);font-weight:800;letter-spacing:-.5px}
 #restHeading{margin-top:24px}
 
 dialog.player-dialog,.stage{overscroll-behavior:none}
@@ -118,3 +118,12 @@ dialog.player-dialog,.stage{overscroll-behavior:none}
   .game-cover{max-height:100%;max-width:100%;object-fit:contain}
   .play-game{grid-row:1;grid-column:2;padding:8px 20px 8px 10px;font-size:18px;gap:8px}
 }
+
+.catalog-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 1.4% 12px}
+.catalog-bar .catalog-info{margin:0;font-size:clamp(12px,3.5vw,14px)}
+#savedGames{display:inline-flex;align-items:center;gap:6px;padding:0 10px 0 13px;min-height:44px;border-radius:24px;background:white;color:var(--ink);font:bold 14px Arial,sans-serif;box-shadow:0 4px 12px #00517328}
+#savedGames svg{width:18px;stroke-width:2.2}
+#savedGames[aria-pressed=true]{background:#092d49;color:#85ffec}
+#savedGames[aria-pressed=true] svg{fill:currentColor}
+#savedCount{padding:4px 7px;border-radius:16px;background:#85ffec;color:#092d49;font-size:12px}
+#grid>p{grid-column:1/-1;line-height:1.5}
