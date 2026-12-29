@@ -127,11 +127,32 @@ function createTile(game) {
   tile.onclick = () => openGame(game, tile);
   return tile;
 }
+// Keep the featured game in the large first tile, then mix the most popular
+// action, 3D and racing games before the rest of the ranked catalog.
+function homeOrder(games) {
+  const chosen = [], seen = new Set();
+  const take = game => {
+    if (game && !seen.has(game.id)) {
+      chosen.push(game);
+      seen.add(game.id);
+    }
+  };
+  take(games.find(game => game.id === 'gm-40'));
+  for (let round = 0; round < 4; round++) {
+    for (const category of ['3D', 'Racing', 'Action']) {
+      take(games.find(game => game.category === category && !seen.has(game.id)));
+    }
+  }
+  games.filter(game => ['Action', '3D'].includes(game.category)).forEach(take);
+  games.forEach(take);
+  return chosen;
+}
 function visibleGames() {
   const term = query.value.trim().toLocaleLowerCase();
   let games = allGames.filter(g => (selectedCategory === 'All' || g.category === selectedCategory)
     && g.title.toLocaleLowerCase().includes(term));
   if (selectedView === 'profile') games = games.filter(g => favorites.has(g.id));
+  if (selectedCategory === 'All' && ['home','categories'].includes(selectedView)) games = homeOrder(games);
   if (selectedView === 'new') games.sort((a,b)=>Number(b.id.slice(3))-Number(a.id.slice(3)));
   return games;
 }

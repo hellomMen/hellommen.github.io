@@ -105,6 +105,9 @@ function build(previous, lists) {
     chosen.set(g.id,g);
     return true;
   }
+  // Keep the user's explicitly featured game in the catalog on daily refreshes.
+  const pinned = previous.find(game => game.id === '40') || ranked.get('40');
+  if (pinned && normalize([pinned]).length === 1) add(pinned);
   for (const category of ['.IO','3D','Action','Racing','Shooting','Puzzles','Hypercasual','Adventure']) {
     let count=0;
     for (const g of category==='.IO'?lists[4]:ranked.values()) {
