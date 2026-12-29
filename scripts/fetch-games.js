@@ -106,9 +106,9 @@ function build(previous, lists) {
     chosen.set(g.id,g);
     return true;
   }
-  // Keep the user's explicitly featured game in the catalog on daily refreshes.
-  const pinned = previous.find(game => game.id === '13446') || ranked.get('13446');
-  if (pinned && normalize([pinned]).length === 1) add(pinned);
+  // Preserve the existing Berlin game in the catalog, without promoting it.
+  const berlin = previous.find(game => game.id === '13446') || ranked.get('13446');
+  if (berlin && normalize([berlin]).length === 1) add(berlin);
   for (const category of ['.IO','3D','Action','Racing','Shooting','Puzzles','Hypercasual','Adventure']) {
     let count=0;
     for (const g of category==='.IO'?lists[4]:ranked.values()) {

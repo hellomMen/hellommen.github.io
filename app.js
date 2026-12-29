@@ -128,11 +128,12 @@ function createTile(game) {
   tile.onclick = () => openGame(game, tile);
   return tile;
 }
-// Honor the owner's featured first tile. All other games retain the
-// publisher-based popularity order, regardless of genre.
+// Keep the first batch ranked by popularity without Subway Surfers variants.
+// They remain available lower in the catalog and through search.
 function homeOrder(games) {
-  const pinned = games.find(game => game.id === 'gm-13446');
-  return pinned ? [pinned, ...games.filter(game => game.id !== pinned.id)] : games;
+  const first = games.filter(game => !/^subway\s+surf/i.test(game.title)).slice(0, batch);
+  const firstIds = new Set(first.map(game => game.id));
+  return [...first, ...games.filter(game => !firstIds.has(game.id))];
 }
 function visibleGames() {
   const term = query.value.trim().toLocaleLowerCase();
