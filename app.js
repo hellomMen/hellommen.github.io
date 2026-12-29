@@ -118,11 +118,11 @@ function createTile(game) {
   tile.setAttribute('aria-label', 'Luaj ' + game.title);
   tile.dataset.gameId = game.id;
   const img = document.createElement('img');
-  img.src = game.thumb;
   img.alt = '';
   img.loading = 'lazy';
   img.decoding = 'async';
-  img.onerror = () => img.remove();
+  img.onerror = () => { tile.textContent = game.title; };
+  img.src = game.thumb;
   tile.append(img);
   tile.onclick = () => openGame(game, tile);
   return tile;
@@ -227,7 +227,22 @@ function updateFavorite() {
   favoriteButton.setAttribute('aria-pressed', String(isSaved));
   favoriteButton.setAttribute('aria-label', isSaved ? 'Hiq nga të preferuarat' : 'Ruaj si të preferuar');
 }
+const notice = $('loadNotice');
+function showProblem(message) {
+  playerStatus.textContent = message;
+  notice.hidden = false;
+}
+$('dismissNotice').onclick = () => {
+  notice.hidden = true;
+  gameFrame?.focus({preventScroll:true});
+};
+$('retryGame').onclick = () => {
+  if (!player.open) return;
+  clearExternal();
+  launchGame(true);
+};
 function clearExternal() {
+  notice.hidden = true;
   clearTimeout(frameTimer);
   if (gameFrame) gameFrame.remove();
   gameFrame = null;
@@ -285,10 +300,10 @@ function openGame(game, tile) {
   updateFavorite();
   renderSimilar(game);
 }
-function launchGame() {
+function launchGame(retrying = false) {
   if (!currentGame || !player.open || gameFrame) return;
   const url = safeUrl(currentGame.url, GAME_HOSTS);
-  if (!url) { playerStatus.textContent = 'Adresa e lojës nuk është e autorizuar.'; return; }
+  if (!url) { showProblem('Game unavailable.'); return; }
 
   // Official publisher embed. The hosted game initializes its own SDK and ad events.
   // Preserve the exact feed URL, referrer origin and fullscreen permission.
@@ -306,28 +321,32 @@ function launchGame() {
   gameFrame = iframe;
   intro.hidden = true;
   player.classList.add('playing');
-  playerStatus.textContent = 'Duke hapur lojën…';
+  const active = () => player.open && gameFrame === iframe;
   iframe.addEventListener('load', () => {
-    if (gameFrame !== iframe) return;
+    if (!active()) return;
     clearTimeout(frameTimer);
+    notice.hidden = true;
     playerStatus.textContent = '';
+    iframe.focus({preventScroll:true});
   }, {once:true});
   iframe.addEventListener('error', () => {
-    if (gameFrame !== iframe) return;
+    if (!active()) return;
     clearTimeout(frameTimer);
-    playerStatus.textContent = 'Loja nuk u hap. Kthehu dhe provo përsëri.';
+    showProblem('Could not load game.');
   }, {once:true});
   frameTimer = setTimeout(() => {
-    if (gameFrame === iframe) playerStatus.textContent = 'Nëse loja nuk shfaqet, kontrollo internetin ose provo një lojë tjetër.';
+    if (active()) showProblem('Still loading…');
   }, 15000);
   iframe.src = url;
   gameStage.append(iframe);
   // Enter fullscreen immediately inside the user's Play click.
   enterFullscreen();
+  iframe.focus({preventScroll:true});
+  if (retrying) return;
   plays[currentGame.id] = (Number(plays[currentGame.id]) || 0) + 1;
   writeStorage('rollzivo-plays', plays);
 }
-playButton.onclick = launchGame;
+playButton.onclick = () => launchGame();
 
 function enterFullscreen() {
   if (!player.open || nativeFullscreenElement() === gameStage) return;
@@ -343,7 +362,7 @@ function enterFullscreen() {
     const result = request.call(gameStage);
     Promise.resolve(result).then(() => {
       if (version !== fullscreenVersion || currentGame !== selected || !player.open) {
-        if (nativeFullscreenElement() === gameStage) {
+        if (!player.open && nativeFullscreenElement() === gameStage) {
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           try { Promise.resolve(exit?.call(document)).catch(()=>{}); } catch {}
         }
@@ -369,9 +388,15 @@ player.addEventListener('close', () => {
   resetFullscreen();
   clearExternal();
   currentGame = null;
-  const focusId = returnFocus?.dataset.gameId;
-  render(true);
-  if (focusId) [...grid.querySelectorAll('button'), ...restGrid.querySelectorAll('button')].find(b => b.dataset.gameId === focusId)?.focus();
+  if (selectedView === 'profile') {
+    const focusId = returnFocus?.dataset.gameId;
+    render(true);
+    returnFocus = [...grid.querySelectorAll('button'), ...restGrid.querySelectorAll('button')]
+      .find(b => b.dataset.gameId === focusId);
+  }
+  returnFocus?.focus({preventScroll:true});
+  returnFocus = null;
+  queueAutoLoad();
 });
 
 loadGames();

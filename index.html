@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#82fae9">
   <meta name="description" content="Luaj lojëra HTML5 falas në Rollzivo.">
   <title>Rollzivo</title>
-  <link rel="stylesheet" href="style.css?v=top100-12">
-  <script src="app.js?v=top100-12" defer></script>
+  <link rel="stylesheet" href="style.css?v=play-13">
+  <script src="app.js?v=play-13" defer></script>
 </head>
 <body>
 <main>
@@ -46,8 +46,12 @@
         <button class="player-btn" data-favorite aria-label="Ruaj si të preferuar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 4 13C-2 6 6 0 12 7 18 0 26 6 20 13Z"/></svg></button>
         <button id="playGame" class="play-game" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg>Play</button>
       </div>
+      <div id="loadNotice" hidden>
+        <span id="playerStatus" role="status" aria-live="polite"></span>
+        <button id="retryGame" type="button">Retry</button>
+        <button id="dismissNotice" type="button" aria-label="Dismiss">×</button>
+      </div>
     </div>
-    <div id="playerStatus" role="status" aria-live="polite"></div>
     <section class="similar-section"><h2>Similar Games</h2><div id="similarGrid" class="similar-grid"></div></section>
   </section>
 </dialog>

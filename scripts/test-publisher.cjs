@@ -45,7 +45,7 @@ class E {
  close(){this.open=false;this.events.close?.()}
  click(){return this.onclick?.()}
 }
-const ids=['grid','restGrid','restHeading','topHeading','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+const ids=['retryGame','dismissNotice','loadNotice','grid','restGrid','restHeading','topHeading','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
 ids.forEach(id=>els.set(id,new E('div',id)));
 els.get('fullscreenControls').hidden=true;
 const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
@@ -55,9 +55,10 @@ els.get('loadSentinel').getBoundingClientRect=()=>({top:sentinelTop});
 const runFrame=()=>animationFrames.shift()?.();
 const ctxWindow={innerHeight:800, addEventListener:(name,fn)=>{windowEvents[name]=fn},
  requestAnimationFrame:cb=>animationFrames.push(cb)};
+let slowCallback;
 const ctx={window:ctxWindow,document:{addEventListener:(name,fn)=>{documentEvents[name]=fn},getElementById:id=>els.get(id),querySelectorAll:s=>s==='nav button'?nav:[],createElement:tag=>new E(tag),createDocumentFragment:()=>new E('fragment')},
  localStorage:{getItem:k=>ls.get(k)??null,setItem:(k,v)=>ls.set(k,v)},
- URL,AbortController,setTimeout:()=>0,clearTimeout(){},console,fetch:async()=>({ok:true,json:async()=>data})};
+ URL,AbortController,setTimeout:(fn,ms)=>{if(ms===15000)slowCallback=fn;return 0},clearTimeout(){},console,fetch:async()=>({ok:true,json:async()=>data})};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'),ctx);
 setImmediate(async()=>{
@@ -124,12 +125,26 @@ setImmediate(async()=>{
  assert.equal(frame().allowfullscreen,'');
  assert.equal(frame().referrerPolicy,'strict-origin-when-cross-origin');
  assert.equal(frame().sandbox,undefined);
+ const oldFrame=frame(), originalTile=grid.children[0];
+ slowCallback();
+ assert.equal(els.get('playerStatus').textContent,'Still loading…');
+ assert.equal(els.get('loadNotice').hidden,false);
+ els.get('retryGame').click();
+ assert.notEqual(frame(),oldFrame);
+ assert.equal(frame().src,sample.url);
+ frame().events.error();
+ oldFrame.events.load();
+ assert.equal(els.get('loadNotice').hidden,false);
+ els.get('dismissNotice').click();
+ assert.equal(els.get('loadNotice').hidden,true);
+ frame().events.load();
  assert.equal(els.get('gameIntro').hidden,true);
  assert.ok(els.get('similarGrid').children.length>0);
  assert.equal(stage.classList.contains('fullscreen-fallback'),true,'Play immediately enters viewport fullscreen without native API');
  assert.equal(els.get('fullscreenControls').hidden,false);
  els.get('fullscreenBack').click();
  assert.equal(player.open,false);
+ assert.equal(grid.children[0],originalTile);
  let nativeRequests=0;
  stage.requestFullscreen=()=>{
    nativeRequests++;
