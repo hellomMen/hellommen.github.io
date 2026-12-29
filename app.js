@@ -171,6 +171,7 @@ function appendBatch(limit) {
   restGrid.append(rest);
   restGrid.hidden = restHeading.hidden = !split || shown<=100;
   loadSentinel.hidden = shown >= results.length;
+  $('sitePolicy').hidden = !(loadState === 'ready' && selectedView === 'home' && selectedCategory === 'All' && !query.value.trim() && results.length > 0 && shown >= results.length);
   if (!loadSentinel.hidden) queueAutoLoad();
 }
 let splitCatalog = false;
