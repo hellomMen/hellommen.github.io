@@ -9,7 +9,8 @@ const berlin = data.find(g=>g.id==='13446');
 assert.ok(berlin, 'retain Subway Surfers In Berlin in the catalog');
 assert.ok(!data.some(g=>g.id==='40'),'removed game must not be in the catalog');
 assert.equal(normalize([{...berlin,id:'40'}]).length,0,'daily feed excludes the removed game');
-const homeGames=data;
+const order=[39538,39537,39536,36332,39532,39535,15643,38516,12592,37356,36954].map(String);
+const homeGames=[...order.map(id=>data.find(g=>g.id===id)),...data.filter(g=>!order.includes(g.id))];
 const {rankGames,build,TOP_IDS}=require('./fetch-games.js');
 assert.equal(TOP_IDS.length,100);
 assert.deepEqual(data.slice(0,100).map(g=>g.id),TOP_IDS);
@@ -25,7 +26,7 @@ assert.match(introMarkup,/<img id="gameCover"[^>]*>/);
 assert.match(introMarkup,/<img id="gameBackdrop"[^>]*>/);
 assert.match(introMarkup,/<button[^>]*>.*Play<\/button>/);
 assert.doesNotMatch(introMarkup,/GameMonetize|Luaj|<iframe/);
-assert.doesNotMatch(html,/Privatësia dhe reklamat|site-footer|← Kthehu|Load More/);
+assert.doesNotMatch(html,/Privatësia dhe reklamat|← Kthehu|Load More/);
 assert.match(html,/<div id="loadSentinel"/);
 assert.equal(normalize([...data, {...sample,id:'copy'}, {...sample,id:'other',url:'https://example.com/a'}]).length,data.length);
 assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.co:444/a'}]).length,0);
@@ -45,10 +46,10 @@ class E {
  close(){this.open=false;this.events.close?.()}
  click(){return this.onclick?.()}
 }
-const ids=['retryGame','dismissNotice','loadNotice','grid','restGrid','restHeading','savedGames','savedCount','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+const ids=['start','theme','heading','shelves','recent','picks','history','extra','random','sitePolicy','retryGame','dismissNotice','loadNotice','grid','restGrid','restHeading','savedGames','savedCount','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
 ids.forEach(id=>els.set(id,new E('div',id)));
 els.get('fullscreenControls').hidden=true;
-const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
+const nav=['home','start','new','history','profile'].map(id=>els.get(id));
 const documentEvents={}, windowEvents={}, animationFrames=[];
 let sentinelTop=10000;
 els.get('loadSentinel').getBoundingClientRect=()=>({top:sentinelTop});
@@ -56,39 +57,39 @@ const runFrame=()=>animationFrames.shift()?.();
 const ctxWindow={innerHeight:800, addEventListener:(name,fn)=>{windowEvents[name]=fn},
  requestAnimationFrame:cb=>animationFrames.push(cb)};
 let slowCallback;
-const ctx={window:ctxWindow,document:{addEventListener:(name,fn)=>{documentEvents[name]=fn},getElementById:id=>els.get(id),querySelectorAll:s=>s==='nav button'?nav:[],createElement:tag=>new E(tag),createDocumentFragment:()=>new E('fragment')},
+const ctx={matchMedia:()=>({matches:false,addEventListener(){}}),window:ctxWindow,document:{body:new E(),querySelector:()=>new E(),addEventListener:(name,fn)=>{documentEvents[name]=fn},getElementById:id=>els.get(id),querySelectorAll:s=>s==='#home,#start,#profile,#history,#new'?nav:[],createElement:tag=>new E(tag),createDocumentFragment:()=>new E('fragment')},
  localStorage:{getItem:k=>ls.get(k)??null,setItem:(k,v)=>ls.set(k,v)},
  URL,AbortController,setTimeout:(fn,ms)=>{if(ms===15000)slowCallback=fn;return 0},clearTimeout(){},console,fetch:async()=>({ok:true,json:async()=>data})};
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','mint.js'),'utf8'),ctx);
 setImmediate(async()=>{
  const grid=els.get('grid'), player=els.get('player'), stage=els.get('gameStage');
  const tiles=()=>[...grid.children,...els.get('restGrid').children];
  const frame=()=>stage.children.find(e=>e.tagName==='IFRAME');
  assert.doesNotMatch(html,/Top 100/);
- assert.equal(grid.children.length,60);
+ assert.equal(grid.children.length,11);
  assert.equal(els.get('catalogInfo').textContent, data.length + ' of ' + data.length + ' games');
  assert.ok(!els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'hide .IO category');
  assert.ok(grid.children.every(t=>!t.children.some(e=>e.className==='game-name')), 'no name strips');
  assert.ok(grid.children.every(t=>t.dataset.gameId.startsWith('gm-')));
  assert.equal(frame(),undefined);
  assert.deepEqual(grid.children.map(t=>t.dataset.gameId),
-   homeGames.slice(0,60).map(g=>'gm-'+g.id));
- assert.ok(grid.children.every(t=>t.children[0].loading==='lazy'));
+   homeGames.slice(0,11).map(g=>'gm-'+g.id));
+ assert.ok(els.get('restGrid').children.every(t=>t.children[0].loading==='lazy'));
  // Scrolling well away from the end keeps the first batch small.
  runFrame();
- assert.equal(grid.children.length,60);
+ assert.equal(grid.children.length,11);
  // Simulate scrolling near the end. Each frame can add only one batch.
  sentinelTop=1500;
  windowEvents.scroll();
  runFrame();
  assert.equal(tiles().length,120);
- assert.equal(grid.children.length,100);
+ assert.equal(grid.children.length,11);
  assert.equal(els.get('restHeading').hidden,false);
  sentinelTop=10000;
  runFrame();
  assert.equal(tiles().length,120);
- assert.equal(grid.children.length,100);
+ assert.equal(grid.children.length,11);
  assert.equal(els.get('restHeading').hidden,false);
  // Fast scrolling and large viewports still load every remaining game.
  sentinelTop=1500;
@@ -101,7 +102,7 @@ setImmediate(async()=>{
  windowEvents.scroll();
  assert.equal(animationFrames.length,0);
  sentinelTop=10000;
- els.get('search').click();
+ assert.equal(els.get('heading').textContent,'Trending Now');
  els.get('query').value=data.at(-1).title;
  els.get('query').events.input();
  assert.ok(grid.children.some(g=>g.dataset.gameId==='gm-'+data.at(-1).id));
@@ -183,8 +184,8 @@ setImmediate(async()=>{
  player.querySelector('[data-favorite]').click();
  player.close();
  assert.equal(els.get('savedCount').textContent,'0');
- els.get('savedGames').click();assert.equal(grid.children.length,60);
- els.get('home').click();assert.equal(grid.children.length,60);
+ els.get('savedGames').click();assert.equal(grid.children.length,11);
+ els.get('home').click();assert.equal(grid.children.length,11);
  grid.children[1].click();
  assert.equal(els.get('gameCover').src,homeGames[1].thumb);
  assert.equal(els.get('gameBackdrop').src,homeGames[1].thumb);
