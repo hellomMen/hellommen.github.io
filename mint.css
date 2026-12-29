@@ -47,11 +47,18 @@ nav #query{padding-left:13%}
 }
 @media(max-width:720px){
 main{width:94%}
-nav{margin-bottom:64px;height:58px;overflow:visible;position:relative}
-nav label{position:absolute;top:70px;width:100%;margin:0;left:0}
-nav #query{background:white;padding-left:14%;height:44px}
-#home{flex:3;font-size:6.4vw}
-#filters{margin:74px 0 18px}
+nav{height:clamp(50px,12vw,64px);position:relative;border-radius:4vw;display:grid;grid-template-columns:21% 34% 10% repeat(4,1fr);padding:0 1%}
+nav button{width:100%;height:90%;border-radius:2vw}
+nav svg{width:clamp(16px,4.7vw,26px)}
+nav label{margin:0 5% 0 2%;position:relative}
+nav label svg{width:3.3vw;left:5%;pointer-events:none}
+nav #query{padding:0 2% 0 19%;height:clamp(32px,8vw,44px);min-height:0;font-size:16px;border-radius:30px}
+nav #query:placeholder-shown:not(:focus)::placeholder{font-size:2.58vw;letter-spacing:-.04em}
+nav label:focus-within{position:absolute;inset:0 2%;margin:0;z-index:2;background:var(--paper);border-radius:4vw}
+nav label:focus-within svg{width:20px;left:12px}
+nav label:focus-within #query{padding:0 14px 0 42px;height:42px}
+#home{font-size:4.65vw}
+#filters{margin:16px 0 18px}
 .category-list{gap:1vw}
 .category-list button{font-size:3.25vw;min-width:11vw;padding:0 1.8vw;min-height:36px}
 #savedGames{min-height:36px;padding:6px 12px}
@@ -70,3 +77,5 @@ main h2{margin:18px 0 10px}
 
 nav #start{padding:0;background:transparent;color:inherit}
 nav #start:hover{background:#00bda821}
+nav #start:before{display:none}
+nav:has(#home.active) #start{background:#10f3d8;color:#0c1240;height:72%;box-shadow:0 2px 6px #00bda842}
