@@ -1,0 +1,55 @@
+name: Check Cloudflare catalog
+on:
+  push:
+    branches: [rollzivo-cloudflare-games]
+    paths: ['.github/workflows/check-cloud.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check official game pages and find requested titles
+        run: |
+          node <<'NODE'
+          const list=require('./games.json'), {normalize}=require('./scripts/fetch-games.js');
+          const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+          const wanted='keelpop rumbletrail nitronight roguecoast brrgains demolitionderbybash undertow sprayfin swatoutpost penthouse sofaavalanche evolutionanimal parkwise blackoutinn cityrunnerdash mumbairush blocky3dtycoon motoblitz duckturn siegebreak sectorzero clutchriot swatopsbody mrgreen obbyrescue grannychapter3 miniBartender fantasybrothers elementalrescue thegungame poopieman cupheadrush geometrydashblood madmaxzombie nextboot miniwarclash letuspop cubestamp relaxinggamescozy fishinglife mergemasterskibidi prisonmaster fruitjammaster robloxparkour varietymecha puffup buildyourvehicle mergegunfps'.toLowerCase().split(' ');
+          const candidates=new Map(), seen=new Set();
+          const delay=t=>new Promise(r=>setTimeout(r,t));
+          const get=url=>fetch(url,{signal:AbortSignal.timeout(10000),redirect:'manual'});
+          async function catalog(){
+            for(let page=1;page<=145;page++){
+              try{
+                const rows=normalize(await (await get('https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&amount=300&page='+page)).json());
+                if(!rows.length||seen.has(rows[0].id))break;
+                seen.add(rows[0].id);
+                for(const g of rows)if(wanted.some(w=>norm(g.title).startsWith(w)))candidates.set(g.id,g);
+              }catch(e){if(page<4)console.log('feed error',e.message)}
+              if(page===3&&!seen.size)break;
+              await delay(450);
+            }
+            console.log('PAGES',seen.size);
+            for(const g of candidates.values())console.log('FOUND',JSON.stringify(g));
+          }
+          const counts={};let i=0;
+          async function check(){
+            while(i<list.length){
+              const g=list[i++]; let code;
+              for(let j=0;j<2;j++){
+                try{const r=await get(g.url);code=r.status;
+                if(code===200){const html=await r.text(); if(/<script|<canvas|<iframe/i.test(html))break; code='empty'}
+                }catch{code='timeout'}
+                if(j===0)await delay(1000);
+              }
+              counts[code]=(counts[code]||0)+1;
+              if(code!==200)console.log('CHECK',g.id,code);
+              await delay(350);
+            }
+          }
+          Promise.all([catalog(),...Array.from({length:5},check)]).then(()=>console.log('TOTALS',counts));
+          NODE
