@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#82fae9">
   <meta name="description" content="Luaj lojëra HTML5 falas në Rollzivo.">
   <title>Rollzivo</title>
-  <link rel="stylesheet" href="style.css?v=fullscreen-1">
-  <script src="app.js?v=fullscreen-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=game-preview-1">
+  <script src="app.js?v=game-preview-1" defer></script>
 </head>
 <body>
 <main>
@@ -48,7 +48,9 @@
         <button id="fullscreenBack" type="button" aria-label="Kthehu te lojërat">← Kthehu</button>
       </div>
       <div id="gameIntro" class="game-intro">
-        <button id="playGame" class="play-game" type="button">▶ Luaj</button>
+        <img id="gameBackdrop" class="game-backdrop" alt="" aria-hidden="true" decoding="async" hidden>
+        <img id="gameCover" class="game-cover" alt="" aria-hidden="true" decoding="async" hidden>
+        <button id="playGame" class="play-game" type="button">▶ Play</button>
       </div>
     </div>
     <div id="playerStatus" role="status" aria-live="polite"></div>

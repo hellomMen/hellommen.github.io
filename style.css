@@ -65,9 +65,13 @@ iframe{border:0;width:100%;height:100%;display:block;flex:1;min-height:0;backgro
 
 /* Publisher player: preserve the turquoise catalog and use the official game frame. */
 .player-btn:disabled{opacity:.5;cursor:not-allowed}
-.game-intro{width:min(90%,430px);text-align:center;padding:22px;color:white}
-.play-game{background:#76ffdf;color:#082a44;padding:14px 28px;border-radius:14px;font-size:18px;margin-top:10px}
-.play-game:hover{background:#c5fff2}
+.game-intro{position:absolute;inset:0;width:100%;height:100%;text-align:center;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:#060b1b;color:white}
+.game-backdrop,.game-cover{position:absolute;inset:0;width:100%;height:100%;object-position:center;pointer-events:none}
+.game-backdrop{z-index:0;object-fit:cover;filter:blur(20px) brightness(.48);transform:scale(1.12)}
+.game-cover{z-index:1;object-fit:contain;filter:brightness(.82)}
+.game-intro::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,#050a140d,#050a1438);pointer-events:none}
+.play-game{position:relative;z-index:3;background:#76ffdf;color:#082a44;padding:14px 28px;border-radius:14px;font-size:18px;box-shadow:0 8px 30px #050b18a0;transition:background .15s,transform .15s}
+.play-game:hover{background:#c5fff2;transform:scale(1.04)}
 .site-footer{margin:24px 1.4% 8px;padding:14px 18px;background:#ffffffb8;border-radius:14px;font-size:13px;line-height:1.5}
 .site-footer summary{cursor:pointer}
 .site-footer p{font-weight:normal;max-width:68ch}

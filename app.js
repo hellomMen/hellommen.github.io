@@ -9,6 +9,7 @@ const grid = $('grid'), query = $('query'), categories = $('categoryList');
 const catalogInfo = $('catalogInfo'), retry = $('retry');
 const player = $('player'), gameStage = $('gameStage'), intro = $('gameIntro');
 const playButton = $('playGame'), playerStatus = $('playerStatus');
+const gameCover = $('gameCover'), gameBackdrop = $('gameBackdrop');
 const fullscreenControls = $('fullscreenControls'), fullscreenBack = $('fullscreenBack');
 const navButtons = [...document.querySelectorAll('nav button')];
 const fullscreenButton = player.querySelector('[data-fullscreen]');
@@ -232,11 +233,22 @@ fullscreenBack.onclick = () => {
   player.close();
 };
 
+function setGamePreview(game) {
+  const image = safeUrl(game.thumb, IMAGE_HOSTS);
+  for (const preview of [gameCover, gameBackdrop]) {
+    preview.hidden = !image;
+    preview.onerror = () => { preview.hidden = true; };
+    preview.onload = () => { if (currentGame?.id === game.id) preview.hidden = false; };
+    if (image) preview.src = image;
+    else preview.removeAttribute('src');
+  }
+}
 function openGame(game, tile) {
   if (!player.open) returnFocus = tile;
   resetFullscreen();
   clearExternal();
   currentGame = game;
+  setGamePreview(game);
   $('gameTitle').textContent = game.title;
   const ratio = game.height / game.width;
   gameStage.style.height = 'min(76dvh, ' + Math.max(320,Math.min(850,1100*ratio)) + 'px)';

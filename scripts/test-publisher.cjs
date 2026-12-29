@@ -5,7 +5,10 @@ assert.ok(data.length >= 201);
 const sample = data[0];
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const introMarkup=html.match(/<div id="gameIntro"[^>]*>([\s\S]*?)<\/div>/)[1];
-assert.match(introMarkup,/^\s*<button[^>]*>▶ Luaj<\/button>\s*$/);
+assert.match(introMarkup,/<img id="gameCover"[^>]*>/);
+assert.match(introMarkup,/<img id="gameBackdrop"[^>]*>/);
+assert.match(introMarkup,/<button[^>]*>▶ Play<\/button>/);
+assert.doesNotMatch(introMarkup,/GameMonetize|Luaj|<iframe/);
 assert.match(html,/Privatësia dhe reklamat/);
 assert.equal(normalize([...data, {...sample,id:'copy'}, {...sample,id:'other',url:'https://example.com/a'}]).length,data.length);
 assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.co:444/a'}]).length,0);
@@ -25,7 +28,7 @@ class E {
  close(){this.open=false;this.events.close?.()}
  click(){return this.onclick?.()}
 }
-const ids=['grid','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+const ids=['grid','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
 ids.forEach(id=>els.set(id,new E('div',id)));
 els.get('fullscreenControls').hidden=true;
 const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
@@ -49,6 +52,9 @@ setImmediate(async()=>{
  assert.equal(player.open,true);
  assert.equal(frame(),undefined,'no iframe before explicit play');
  assert.equal(els.get('gameIntro').hidden,false);
+ assert.equal(els.get('gameCover').src,sample.thumb);
+ assert.equal(els.get('gameBackdrop').src,sample.thumb);
+ assert.equal(els.get('gameCover').hidden,false);
  assert.equal(els.get('fullscreenControls').hidden,true);
  els.get('playGame').click();
  assert.equal(frame().src,sample.url);
@@ -96,6 +102,11 @@ setImmediate(async()=>{
  assert.equal(frame(),undefined,'iframe removed when game is closed');
  els.get('profile').click();assert.equal(grid.children.length,1);
  els.get('home').click();assert.equal(grid.children.length,data.length);
+ grid.children[1].click();
+ assert.equal(els.get('gameCover').src,data[1].thumb);
+ assert.equal(els.get('gameBackdrop').src,data[1].thumb);
+ assert.equal(frame(),undefined);
+ player.close();
  const category = sample.category;
  const label = ({Puzzles:'Puzzle', Shooting:'Shooter', Hypercasual:'Casual'})[category] || category;
  els.get('categoryList').children.find(e=>e.textContent===label).click();
