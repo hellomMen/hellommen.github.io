@@ -353,6 +353,7 @@ function launchGame(retrying = false) {
   enterFullscreen();
   iframe.focus({preventScroll:true});
   if (retrying) return;
+  window.rollzivoTrackGame?.(currentGame);
   plays[currentGame.id] = (Number(plays[currentGame.id]) || 0) + 1;
   writeStorage('rollzivo-plays', plays);
 }

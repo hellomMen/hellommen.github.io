@@ -127,3 +127,12 @@ dialog.player-dialog,.stage{overscroll-behavior:none}
 #savedGames[aria-pressed=true] svg{fill:currentColor}
 #savedCount{padding:4px 7px;border-radius:16px;background:#85ffec;color:#092d49;font-size:12px}
 #grid>p{grid-column:1/-1;line-height:1.5}
+
+.analytics-settings{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:10;padding:7px 12px;border-radius:18px;background:#092d49;color:#fff;font-size:12px;box-shadow:0 3px 12px #00517340}
+.analytics-notice{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:11;width:min(92%,420px);background:#fff;color:#092d49;padding:14px 16px;border:1px solid #a1f9ef;border-radius:20px;box-shadow:0 8px 30px #092d4944;font:14px/1.45 Arial,sans-serif}
+.analytics-notice p{margin:0 0 12px}
+.analytics-notice a{color:#005f77}
+.analytics-actions{display:flex;justify-content:flex-end;gap:10px}
+.analytics-actions button{padding:9px 17px;min-height:44px;border:1px solid #bee9e9;border-radius:14px;background:#e0f9f6;color:#092d49;font:bold 14px Arial,sans-serif}
+#analyticsAccept{background:#092d49;color:#fff;border-color:#092d49}
+body:has(dialog[open]) :is(.analytics-notice,.analytics-settings){visibility:hidden}
