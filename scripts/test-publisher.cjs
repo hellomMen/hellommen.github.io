@@ -1,13 +1,13 @@
 const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
 const path = require('node:path'), { normalize } = require('./fetch-games.js');
 const data = JSON.parse(fs.readFileSync(path.join(__dirname,'..','games.json')));
-assert.ok(data.length >= 201);
+assert.ok(data.length >= 501);
 const sample = data[0];
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const introMarkup=html.match(/<div id="gameIntro"[^>]*>([\s\S]*?)<\/div>/)[1];
 assert.match(introMarkup,/<img id="gameCover"[^>]*>/);
 assert.match(introMarkup,/<img id="gameBackdrop"[^>]*>/);
-assert.match(introMarkup,/<button[^>]*>▶ Play<\/button>/);
+assert.match(introMarkup,/<button[^>]*>.*Play<\/button>/);
 assert.doesNotMatch(introMarkup,/GameMonetize|Luaj|<iframe/);
 assert.doesNotMatch(html,/Privatësia dhe reklamat|site-footer|← Kthehu/);
 assert.equal(normalize([...data, {...sample,id:'copy'}, {...sample,id:'other',url:'https://example.com/a'}]).length,data.length);

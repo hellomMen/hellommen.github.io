@@ -56,7 +56,7 @@ function normalize(rows) {
     if (!/^[\w-]+$/.test(rawId) || !title || !url || !thumb || seen.has(id) || urls.has(url)) return [];
     seen.add(id);
     urls.add(url);
-    return [{ id, title, url, thumb, category:String(row.category || 'Other').trim() || 'Other',
+    return [{ id, title, url, thumb, hot:row.hot === true, category:String(row.category || 'Other').trim() || 'Other',
       width:dimension(row.width,800), height:dimension(row.height,600) }];
   });
 }
@@ -136,8 +136,7 @@ function visibleGames() {
   let games = allGames.filter(g => (selectedCategory === 'All' || g.category === selectedCategory)
     && g.title.toLocaleLowerCase().includes(term));
   if (selectedView === 'profile') games = games.filter(g => favorites.has(g.id));
-  // Trending is local play history, never fabricated network statistics.
-  if (selectedView === 'trending') games.sort((a,b) => (Number(plays[b.id]) || 0) - (Number(plays[a.id]) || 0));
+  if (selectedView === 'trending') games.sort((a,b) => Number(b.hot) - Number(a.hot) || (Number(plays[b.id]) || 0) - (Number(plays[a.id]) || 0));
   // The feed's source order is newest first.
   return games;
 }
@@ -188,7 +187,6 @@ function renderSimilar(game) {
 function updateFavorite() {
   if (!currentGame) return;
   const isSaved = favorites.has(currentGame.id);
-  favoriteButton.textContent = isSaved ? '♥' : '♡';
   favoriteButton.setAttribute('aria-pressed', String(isSaved));
   favoriteButton.setAttribute('aria-label', isSaved ? 'Hiq nga të preferuarat' : 'Ruaj si të preferuar');
 }

@@ -49,16 +49,32 @@ function normalize(rows) {
   return games;
 }
 
-async function main() {
+async function download(FEED) {
   const response = await fetch(FEED, {
     headers: { Accept: 'application/json', 'User-Agent': 'Rollzivo-feed-updater/1.0' },
     signal: AbortSignal.timeout(45000),
     redirect: 'follow'
   });
   if (!response.ok) throw new Error('Feed HTTP ' + response.status);
-  const games = normalize(await response.json());
-  // A partial/broken feed must not overwrite the previous healthy catalog.
-  if (games.length < 201) throw new Error('Only ' + games.length + ' valid games; keeping previous catalog.');
+  return await response.json();
+}
+
+async function main() {
+  const [latest, hot] = await Promise.all([
+    download(FEED), download(FEED.replace('amount=300','popularity=hotgames&company=All&amount=500'))
+  ]);
+  const fresh = normalize(latest).slice(0,301);
+  if (fresh.length < 300) throw new Error('Incomplete latest feed');
+  const names = new Set(fresh.map(g => g.title.toLowerCase()));
+  const games = fresh.slice();
+  for (const game of normalize([...fresh, ...hot]).slice(fresh.length)) {
+    const key = game.title.toLowerCase();
+    if (names.has(key)) continue;
+    names.add(key);
+    games.push({...game, hot: true});
+    if (games.length === 501) break;
+  }
+  if (games.length !== 501) throw new Error('Incomplete hot games feed');
   const temporary = OUTPUT + '.tmp';
   await fs.writeFile(temporary, JSON.stringify(games, null, 2) + '\n', 'utf8');
   await fs.rename(temporary, OUTPUT);
