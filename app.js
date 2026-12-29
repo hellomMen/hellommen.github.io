@@ -12,7 +12,6 @@ const playButton = $('playGame'), playerStatus = $('playerStatus');
 const gameCover = $('gameCover'), gameBackdrop = $('gameBackdrop');
 const fullscreenControls = $('fullscreenControls'), fullscreenBack = $('fullscreenBack');
 const navButtons = [...document.querySelectorAll('nav button')];
-const fullscreenButton = player.querySelector('[data-fullscreen]');
 const favoriteButton = player.querySelector('[data-favorite]');
 const categoryLabels = {Puzzles:'Puzzle', Shooting:'Shooter', Hypercasual:'Casual'};
 const labelFor = category => categoryLabels[category] || category;
@@ -153,7 +152,7 @@ function render() {
   for (const game of games) fragment.append(createTile(game));
   if (!games.length && loadState === 'ready') {
     const message = document.createElement('p');
-    message.textContent = selectedView === 'profile' ? 'Prek ♡ gjatë lojës për ta ruajtur këtu.' : 'Nuk u gjet asnjë lojë.';
+    message.textContent = selectedView === 'profile' ? 'Prek ♡ para lojës për ta ruajtur këtu.' : 'Nuk u gjet asnjë lojë.';
     fragment.append(message);
   }
   grid.replaceChildren(fragment);
@@ -198,18 +197,14 @@ function clearExternal() {
   if (gameFrame) gameFrame.remove();
   gameFrame = null;
   intro.hidden = false;
-  fullscreenButton.disabled = true;
+  player.classList.remove('playing');
   playerStatus.textContent = '';
 }
 function nativeFullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
 }
 function syncFullscreenControls() {
-  const native = nativeFullscreenElement();
-  const active = (native === gameStage || native === gameFrame)
-    && Boolean(native) || gameStage.classList.contains('fullscreen-fallback');
-  fullscreenControls.hidden = !active || !player.open;
-  fullscreenButton.textContent = active ? '⛶ Dil nga fullscreen' : '⛶ Fullscreen';
+  fullscreenControls.hidden = !player.open;
 }
 function handleFullscreenChange() {
   if (nativeFullscreenElement() === gameStage) gameStage.classList.remove('fullscreen-fallback');
@@ -224,7 +219,6 @@ function resetFullscreen() {
   }
   gameStage.classList.remove('fullscreen-fallback');
   fullscreenControls.hidden = true;
-  fullscreenButton.textContent = '⛶ Fullscreen';
 }
 document.addEventListener('fullscreenchange', handleFullscreenChange);
 document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
@@ -250,9 +244,8 @@ function openGame(game, tile) {
   currentGame = game;
   setGamePreview(game);
   $('gameTitle').textContent = game.title;
-  const ratio = game.height / game.width;
-  gameStage.style.height = 'min(76dvh, ' + Math.max(320,Math.min(850,1100*ratio)) + 'px)';
   if (!player.open) player.showModal();
+  enterFullscreen();
   player.scrollTop = 0;
   updateFavorite();
   renderSimilar(game);
@@ -277,7 +270,7 @@ function launchGame() {
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
   gameFrame = iframe;
   intro.hidden = true;
-  fullscreenButton.disabled = false;
+  player.classList.add('playing');
   playerStatus.textContent = 'Duke hapur lojën…';
   iframe.addEventListener('load', () => {
     if (gameFrame !== iframe) return;
@@ -302,9 +295,9 @@ function launchGame() {
 playButton.onclick = launchGame;
 
 function enterFullscreen() {
-  if (!gameFrame || !player.open) return;
+  if (!player.open || nativeFullscreenElement() === gameStage) return;
   const version = ++fullscreenVersion;
-  const frame = gameFrame;
+  const selected = currentGame;
   // Instant viewport-sized fallback for Android/iOS embedded browsers.
   gameStage.classList.add('fullscreen-fallback');
   syncFullscreenControls();
@@ -314,7 +307,7 @@ function enterFullscreen() {
     // Call without awaiting anything first so browser user activation is preserved.
     const result = request.call(gameStage);
     Promise.resolve(result).then(() => {
-      if (version !== fullscreenVersion || gameFrame !== frame || !player.open) {
+      if (version !== fullscreenVersion || currentGame !== selected || !player.open) {
         if (nativeFullscreenElement() === gameStage) {
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           try { Promise.resolve(exit?.call(document)).catch(()=>{}); } catch {}
@@ -330,17 +323,6 @@ function enterFullscreen() {
     syncFullscreenControls();
   }
 }
-function fullscreen() {
-  if (!gameFrame) return;
-  if (nativeFullscreenElement() === gameStage || nativeFullscreenElement() === gameFrame
-      || gameStage.classList.contains('fullscreen-fallback')) {
-    resetFullscreen();
-  } else {
-    enterFullscreen();
-  }
-}
-player.querySelector('[data-close]').onclick = () => player.close();
-fullscreenButton.onclick = fullscreen;
 favoriteButton.onclick = () => {
   if (!currentGame) return;
   if (favorites.has(currentGame.id)) favorites.delete(currentGame.id);

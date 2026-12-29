@@ -9,7 +9,7 @@ assert.match(introMarkup,/<img id="gameCover"[^>]*>/);
 assert.match(introMarkup,/<img id="gameBackdrop"[^>]*>/);
 assert.match(introMarkup,/<button[^>]*>▶ Play<\/button>/);
 assert.doesNotMatch(introMarkup,/GameMonetize|Luaj|<iframe/);
-assert.match(html,/Privatësia dhe reklamat/);
+assert.doesNotMatch(html,/Privatësia dhe reklamat|site-footer|← Kthehu/);
 assert.equal(normalize([...data, {...sample,id:'copy'}, {...sample,id:'other',url:'https://example.com/a'}]).length,data.length);
 assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.co:444/a'}]).length,0);
 assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.games/abc/'}]).length,1);
@@ -55,7 +55,8 @@ setImmediate(async()=>{
  assert.equal(els.get('gameCover').src,sample.thumb);
  assert.equal(els.get('gameBackdrop').src,sample.thumb);
  assert.equal(els.get('gameCover').hidden,false);
- assert.equal(els.get('fullscreenControls').hidden,true);
+ assert.equal(els.get('fullscreenControls').hidden,false);
+ assert.ok(stage.classList.contains('fullscreen-fallback'));
  els.get('playGame').click();
  assert.equal(frame().src,sample.url);
  assert.equal(frame().allow,'fullscreen; autoplay; gamepad');
@@ -66,12 +67,8 @@ setImmediate(async()=>{
  assert.ok(els.get('similarGrid').children.length>0);
  assert.equal(stage.classList.contains('fullscreen-fallback'),true,'Play immediately enters viewport fullscreen without native API');
  assert.equal(els.get('fullscreenControls').hidden,false);
- player.querySelector('[data-fullscreen]').click();
- assert.equal(stage.classList.contains('fullscreen-fallback'),false);
- assert.equal(els.get('fullscreenControls').hidden,true);
- // Test native request is called synchronously by the explicit Play click.
- player.close();
- grid.children[0].click();
+ els.get('fullscreenBack').click();
+ assert.equal(player.open,false);
  let nativeRequests=0;
  stage.requestFullscreen=()=>{
    nativeRequests++;
@@ -84,6 +81,8 @@ setImmediate(async()=>{
    documentEvents.fullscreenchange();
    return Promise.resolve();
  };
+ grid.children[0].click();
+ assert.equal(nativeRequests,1);
  els.get('playGame').click();
  assert.equal(nativeRequests,1);
  assert.equal(ctx.document.fullscreenElement,stage);

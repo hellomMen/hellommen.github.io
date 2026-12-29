@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#82fae9">
   <meta name="description" content="Luaj lojëra HTML5 falas në Rollzivo.">
   <title>Rollzivo</title>
-  <link rel="stylesheet" href="style.css?v=game-preview-1">
-  <script src="app.js?v=game-preview-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=edge-2">
+  <script src="app.js?v=edge-2" defer></script>
 </head>
 <body>
 <main>
@@ -26,30 +26,20 @@
   <div id="catalogInfo" class="catalog-info" role="status" aria-live="polite"></div>
   <button id="retry" class="pill" hidden>Provo përsëri</button>
   <div id="grid" aria-label="Lojërat"></div>
-  <footer class="site-footer">
-    <details>
-      <summary>Privatësia dhe reklamat</summary>
-      <p>Lojërat, imazhet dhe reklamat ofrohen nga GameMonetize. Kur shfaqen, ofruesi dhe partnerët e reklamave mund të përpunojnë adresën IP, informacionin e shfletuesit, cookies dhe të dhëna për reklamat. Rollzivo ruan vetëm preferencat dhe historikun e lojërave në pajisjen tënde për funksionet e faqes.</p>
-      <p><a href="https://gamemonetize.com/privacypolicy" target="_blank" rel="noopener">Politika e privatësisë e GameMonetize</a></p>
-    </details>
-  </footer>
+
 </main>
 
 <dialog id="player" class="player-dialog" aria-labelledby="gameTitle">
   <section class="player-shell">
-    <header class="player-bar">
-      <button class="player-btn" data-close>← Kthehu</button>
-      <h1 id="gameTitle">Rollzivo</h1>
-      <button class="player-btn" data-favorite aria-label="Ruaj si të preferuar">♡</button>
-      <button class="player-btn" data-fullscreen disabled>⛶ Fullscreen</button>
-    </header>
+    <h1 id="gameTitle" hidden>Rollzivo</h1>
     <div id="gameStage" class="stage">
       <div id="fullscreenControls" class="fullscreen-controls" hidden>
-        <button id="fullscreenBack" type="button" aria-label="Kthehu te lojërat">← Kthehu</button>
+        <button id="fullscreenBack" type="button" aria-label="Kthehu te lojërat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button>
       </div>
       <div id="gameIntro" class="game-intro">
         <img id="gameBackdrop" class="game-backdrop" alt="" aria-hidden="true" decoding="async" hidden>
         <img id="gameCover" class="game-cover" alt="" aria-hidden="true" decoding="async" hidden>
+        <button class="player-btn" data-favorite aria-label="Ruaj si të preferuar">♡</button>
         <button id="playGame" class="play-game" type="button">▶ Play</button>
       </div>
     </div>
