@@ -4,16 +4,6 @@ const GAME_HOSTS = ['html5.gamemonetize.com', 'html5.gamemonetize.co', 'html5.ga
 const IMAGE_HOSTS = ['img.gamemonetize.com', 'img.gamemonetize.co'];
 const priorityGames = [
   {
-    "id": "39590",
-    "title": "KEEL POP!",
-    "slug": "keel-pop-39590",
-    "category": "Puzzles",
-    "thumb": "https://img.gamemonetize.com/jocgrr3kuq8wo62jejam9tcrhdnrh5ty/512x384.jpg",
-    "url": "https://html5.gamemonetize.co/jocgrr3kuq8wo62jejam9tcrhdnrh5ty/",
-    "width": 1280,
-    "height": 720
-  },
-  {
     "id": "39588",
     "title": "Rumble Trail",
     "slug": "rumble-trail-39588",
@@ -314,7 +304,7 @@ const priorityGames = [
     "height": 1280
   }
 ];
-const excludedIds = new Set(["6234","20534","39585","39569"]);
+const excludedIds = new Set(["6234","20534","39585","39569","39590"]);
 const CATALOG_SIZE = 689;
 const $ = id => document.getElementById(id);
 const grid = $('grid'), query = $('query'), categories = $('categoryList');
