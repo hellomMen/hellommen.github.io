@@ -3,7 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-const FEED = 'https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&amount=200&page=1';
+const FEED = 'https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&amount=300&page=1';
 const OUTPUT = path.resolve(__dirname, '..', 'games.json');
 
 function safeUrl(value, kind) {
@@ -11,16 +11,16 @@ function safeUrl(value, kind) {
     const u = new URL(value);
     const h = u.hostname;
     const allowed = kind === 'game'
-      ? ['html5.gamemonetize.com', 'html5.gamemonetize.co']
+      ? ['html5.gamemonetize.com', 'html5.gamemonetize.co', 'html5.gamemonetize.games']
       : ['img.gamemonetize.com', 'img.gamemonetize.co'];
-    return u.protocol === 'https:' && allowed.includes(h) && !u.username && !u.password
+    return u.protocol === 'https:' && allowed.includes(h) && !u.username && !u.password && !u.port
       ? u.href : '';
   } catch { return ''; }
 }
 
 function normalize(rows) {
   if (!Array.isArray(rows)) throw new Error('Expected a JSON array from GameMonetize');
-  const seen = new Set();
+  const seen = new Set(), urls = new Set();
   const games = [];
   for (const row of rows) {
     if (!row || typeof row !== 'object') continue;
@@ -28,9 +28,10 @@ function normalize(rows) {
     const title = String(row.title ?? '').trim();
     const url = safeUrl(row.url, 'game');
     const thumb = safeUrl(row.thumb, 'image');
-    if (!id || !title || !url || !thumb || seen.has(id)) continue;
+    if (!id || !title || !url || !thumb || seen.has(id) || urls.has(url)) continue;
     if (!/^[\w-]+$/.test(id)) continue;
     seen.add(id);
+    urls.add(url);
     const slug = title.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'game';
     const dimension = (value, fallback) => {
@@ -57,7 +58,7 @@ async function main() {
   if (!response.ok) throw new Error('Feed HTTP ' + response.status);
   const games = normalize(await response.json());
   // A partial/broken feed must not overwrite the previous healthy catalog.
-  if (games.length < 100) throw new Error('Only ' + games.length + ' valid games; keeping previous catalog.');
+  if (games.length < 201) throw new Error('Only ' + games.length + ' valid games; keeping previous catalog.');
   const temporary = OUTPUT + '.tmp';
   await fs.writeFile(temporary, JSON.stringify(games, null, 2) + '\n', 'utf8');
   await fs.rename(temporary, OUTPUT);

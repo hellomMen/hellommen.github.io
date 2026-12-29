@@ -26,24 +26,14 @@
   <div id="catalogInfo" class="catalog-info" role="status" aria-live="polite"></div>
   <button id="retry" class="pill" hidden>Provo përsëri</button>
   <div id="grid" aria-label="Lojërat"></div>
+  <footer class="site-footer">
+    <details>
+      <summary>Privatësia dhe reklamat</summary>
+      <p>Lojërat, imazhet dhe reklamat ofrohen nga GameMonetize. Kur shfaqen, ofruesi dhe partnerët e reklamave mund të përpunojnë adresën IP, informacionin e shfletuesit, cookies dhe të dhëna për reklamat. Rollzivo ruan vetëm preferencat dhe historikun e lojërave në pajisjen tënde për funksionet e faqes.</p>
+      <p><a href="https://gamemonetize.com/privacypolicy" target="_blank" rel="noopener">Politika e privatësisë e GameMonetize</a></p>
+    </details>
+  </footer>
 </main>
-
-<dialog id="box" class="player-dialog" aria-labelledby="localTitle">
-  <section class="player-shell">
-    <header class="player-bar">
-      <button class="player-btn" data-close>← Kthehu</button>
-      <h1 id="localTitle">Rollzivo</h1>
-      <button class="player-btn" data-favorite aria-label="Ruaj si të preferuar">♡</button>
-      <button class="player-btn" data-fullscreen>⛶ Fullscreen</button>
-    </header>
-    <div class="stage local-stage">
-      <div id="hud"></div>
-      <canvas id="screenGame" width="900" height="520"></canvas>
-      <div class="local-controls"><p id="help"></p><button id="start">Fillo</button></div>
-    </div>
-    <section class="similar-section"><h2>Similar Games</h2><div id="localSimilar" class="similar-grid"></div></section>
-  </section>
-</dialog>
 
 <dialog id="player" class="player-dialog" aria-labelledby="gameTitle">
   <section class="player-shell">
@@ -51,10 +41,14 @@
       <button class="player-btn" data-close>← Kthehu</button>
       <h1 id="gameTitle">Rollzivo</h1>
       <button class="player-btn" data-favorite aria-label="Ruaj si të preferuar">♡</button>
-      <button class="player-btn" data-fullscreen>⛶ Fullscreen</button>
+      <button class="player-btn" data-fullscreen disabled>⛶ Fullscreen</button>
     </header>
     <div id="gameStage" class="stage">
-      <iframe id="gameFrame" title="Loja" width="100%" height="100%" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+      <div id="gameIntro" class="game-intro">
+        <p>Lojërat dhe reklamat shërbehen nga GameMonetize. Hapja e lojës ngarkon përmbajtje të palës së tretë.</p>
+        <p><a href="https://gamemonetize.com/privacypolicy" target="_blank" rel="noopener">Privatësia e GameMonetize</a></p>
+        <button id="playGame" class="play-game" type="button">▶ Luaj</button>
+      </div>
     </div>
     <div id="playerStatus" role="status" aria-live="polite"></div>
     <section class="similar-section"><h2>Similar Games</h2><div id="similarGrid" class="similar-grid"></div></section>

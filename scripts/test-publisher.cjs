@@ -1,0 +1,69 @@
+const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
+const path = require('node:path'), { normalize } = require('./fetch-games.js');
+const data = JSON.parse(fs.readFileSync(path.join(__dirname,'..','games.json')));
+assert.ok(data.length >= 201);
+const sample = data[0];
+assert.equal(normalize([...data, {...sample,id:'copy'}, {...sample,id:'other',url:'https://example.com/a'}]).length,data.length);
+assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.co:444/a'}]).length,0);
+assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.games/abc/'}]).length,1);
+const els=new Map(), ls=new Map();
+class E {
+ constructor(tag='div',id=''){this.tagName=tag.toUpperCase();this.id=id;this.children=[];this.dataset={};this.style={};this.events={};this.hidden=false;this.open=false;this.value='';this.textContent='';this.src='';const classes=new Set();this.classList={toggle(){},contains:x=>classes.has(x),remove:x=>classes.delete(x),add:x=>classes.add(x)}}
+ append(...nodes){for(const n of nodes){if(n.tagName==='FRAGMENT')this.append(...n.children);else{this.children.push(n);n.parent=this}}}
+ replaceChildren(...nodes){this.children=[];this.append(...nodes)}
+ remove(){if(this.parent)this.parent.children=this.parent.children.filter(n=>n!==this)}
+ setAttribute(k,v){this[k]=v}
+ addEventListener(k,v){this.events[k]=v}
+ querySelector(s){if(s==='.exit-fallback')return this.children.find(c=>c.className==='exit-fallback')||null;return this[s]??(this[s]=new E())}
+ querySelectorAll(){return this.children.filter(c=>c.tagName==='BUTTON')}
+ focus(){} scrollIntoView(){}
+ showModal(){this.open=true}
+ close(){this.open=false;this.events.close?.()}
+ click(){return this.onclick?.()}
+}
+const ids=['grid','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','playGame','playerStatus','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+ids.forEach(id=>els.set(id,new E('div',id)));
+const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
+const ctx={document:{getElementById:id=>els.get(id),querySelectorAll:s=>s==='nav button'?nav:[],createElement:tag=>new E(tag),createDocumentFragment:()=>new E('fragment')},
+ localStorage:{getItem:k=>ls.get(k)??null,setItem:(k,v)=>ls.set(k,v)},
+ URL,AbortController,setTimeout:()=>0,clearTimeout(){},console,fetch:async()=>({ok:true,json:async()=>data})};
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'),ctx);
+setImmediate(async()=>{
+ const grid=els.get('grid'), player=els.get('player'), stage=els.get('gameStage');
+ const frame=()=>stage.children.find(e=>e.tagName==='IFRAME');
+ assert.equal(grid.children.length,data.length);
+ assert.ok(grid.children.every(t=>t.dataset.gameId.startsWith('gm-')));
+ assert.equal(frame(),undefined);
+ els.get('search').click();
+ els.get('query').value=sample.title;
+ els.get('query').events.input();
+ assert.ok(grid.children.length>=1);
+ grid.children[0].click();
+ assert.equal(player.open,true);
+ assert.equal(frame(),undefined,'no iframe before explicit play');
+ assert.equal(els.get('gameIntro').hidden,false);
+ els.get('playGame').click();
+ assert.equal(frame().src,sample.url);
+ assert.equal(frame().allow,'fullscreen; autoplay; gamepad');
+ assert.equal(frame().allowfullscreen,'');
+ assert.equal(frame().referrerPolicy,'strict-origin-when-cross-origin');
+ assert.equal(frame().sandbox,undefined);
+ assert.equal(els.get('gameIntro').hidden,true);
+ assert.ok(els.get('similarGrid').children.length>0);
+ await player.querySelector('[data-fullscreen]').click();
+ assert.equal(stage.classList.contains('fullscreen-fallback'),true);
+ stage.querySelector('.exit-fallback').click();
+ assert.equal(stage.classList.contains('fullscreen-fallback'),false);
+ player.querySelector('[data-favorite]').click();
+ player.close();
+ assert.equal(frame(),undefined,'iframe removed when game is closed');
+ els.get('profile').click();assert.equal(grid.children.length,1);
+ els.get('home').click();assert.equal(grid.children.length,data.length);
+ const category = sample.category;
+ const label = ({Puzzles:'Puzzle', Shooting:'Shooter', Hypercasual:'Casual'})[category] || category;
+ els.get('categoryList').children.find(e=>e.textContent===label).click();
+ assert.equal(grid.children.length,data.filter(g=>g.category===category).length);
+ assert.equal(frame(),undefined);
+ console.log('PASS: ' + data.length + ' official tiles, categories, search, favorites, no preloaded iframe, official unmodified URL, fullscreen fallback, closing, same-category suggestions, safe URL and duplicate validation.');
+});
