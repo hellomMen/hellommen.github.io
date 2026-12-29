@@ -181,7 +181,6 @@ function updateSavedCount() {
 }
 function render(keepPage=false) {
   updateSavedCount();
-  $('profilePrivacy').hidden = selectedView !== 'profile';
   savedGames.setAttribute('aria-pressed', String(selectedView === 'profile'));
   navButtons.forEach(b => {
     b.classList.toggle('active', b.id === selectedView);
