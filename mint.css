@@ -67,3 +67,6 @@ main h2{margin:18px 0 10px}
 #grid.hero>button.art{background-size:100% 100%}
 @media(max-width:720px){#grid.hero>button.art{background-size:cover}}
 #home span{white-space:nowrap}
+
+nav #start{padding:0;background:transparent;color:inherit}
+nav #start:hover{background:#00bda821}
