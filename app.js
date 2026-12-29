@@ -135,17 +135,32 @@ function visibleGames() {
   if (selectedView === 'new') games.sort((a,b)=>Number(b.id.slice(3))-Number(a.id.slice(3)));
   return games;
 }
-const more = $('more');
+// Extend the grid automatically before the visitor reaches its end.
+const loadSentinel = $('loadSentinel');
 const batch = 60;
-let results = [], shown = 0;
+const prefetchDistance = 800;
+let results = [], shown = 0, checkQueued = false;
+function queueAutoLoad() {
+  if (checkQueued || shown >= results.length || player.open) return;
+  checkQueued = true;
+  window.requestAnimationFrame(() => {
+    checkQueued = false;
+    if (shown >= results.length || player.open || loadSentinel.hidden) return;
+    if (loadSentinel.getBoundingClientRect().top <= window.innerHeight + prefetchDistance) {
+      appendBatch(shown + batch);
+    }
+  });
+}
+window.addEventListener('scroll', queueAutoLoad, {passive:true});
+window.addEventListener('resize', queueAutoLoad, {passive:true});
 function appendBatch(limit) {
   const fragment = document.createDocumentFragment();
   const end = Math.min(limit,results.length);
   for (;shown<end;shown++) fragment.append(createTile(results[shown]));
   grid.append(fragment);
-  more.hidden = shown>=results.length;
+  loadSentinel.hidden = shown >= results.length;
+  if (!loadSentinel.hidden) queueAutoLoad();
 }
-more.onclick = () => appendBatch(shown+batch);
 function render(keepPage=false) {
   navButtons.forEach(b => {
     b.classList.toggle('active', b.id === selectedView);

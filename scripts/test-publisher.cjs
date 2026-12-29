@@ -14,7 +14,8 @@ assert.match(introMarkup,/<img id="gameCover"[^>]*>/);
 assert.match(introMarkup,/<img id="gameBackdrop"[^>]*>/);
 assert.match(introMarkup,/<button[^>]*>.*Play<\/button>/);
 assert.doesNotMatch(introMarkup,/GameMonetize|Luaj|<iframe/);
-assert.doesNotMatch(html,/Privatësia dhe reklamat|site-footer|← Kthehu/);
+assert.doesNotMatch(html,/Privatësia dhe reklamat|site-footer|← Kthehu|Load More/);
+assert.match(html,/<div id="loadSentinel"/);
 assert.equal(normalize([...data, {...sample,id:'copy'}, {...sample,id:'other',url:'https://example.com/a'}]).length,data.length);
 assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.co:444/a'}]).length,0);
 assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.games/abc/'}]).length,1);
@@ -33,12 +34,17 @@ class E {
  close(){this.open=false;this.events.close?.()}
  click(){return this.onclick?.()}
 }
-const ids=['grid','more','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+const ids=['grid','loadSentinel','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','gameCover','gameBackdrop','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
 ids.forEach(id=>els.set(id,new E('div',id)));
 els.get('fullscreenControls').hidden=true;
 const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
-const documentEvents={};
-const ctx={document:{addEventListener:(name,fn)=>{documentEvents[name]=fn},getElementById:id=>els.get(id),querySelectorAll:s=>s==='nav button'?nav:[],createElement:tag=>new E(tag),createDocumentFragment:()=>new E('fragment')},
+const documentEvents={}, windowEvents={}, animationFrames=[];
+let sentinelTop=10000;
+els.get('loadSentinel').getBoundingClientRect=()=>({top:sentinelTop});
+const runFrame=()=>animationFrames.shift()?.();
+const ctxWindow={innerHeight:800, addEventListener:(name,fn)=>{windowEvents[name]=fn},
+ requestAnimationFrame:cb=>animationFrames.push(cb)};
+const ctx={window:ctxWindow,document:{addEventListener:(name,fn)=>{documentEvents[name]=fn},getElementById:id=>els.get(id),querySelectorAll:s=>s==='nav button'?nav:[],createElement:tag=>new E(tag),createDocumentFragment:()=>new E('fragment')},
  localStorage:{getItem:k=>ls.get(k)??null,setItem:(k,v)=>ls.set(k,v)},
  URL,AbortController,setTimeout:()=>0,clearTimeout(){},console,fetch:async()=>({ok:true,json:async()=>data})};
 vm.createContext(ctx);
@@ -53,9 +59,26 @@ setImmediate(async()=>{
  assert.ok(grid.children.every(t=>t.dataset.gameId.startsWith('gm-')));
  assert.equal(frame(),undefined);
  assert.ok(grid.children.every((t,i)=>t.dataset.gameId==='gm-'+data[i].id && t.children[0].loading==='lazy'));
- for(let i=0;i<16;i++) els.get('more').click();
+ // Scrolling well away from the end keeps the first batch small.
+ runFrame();
+ assert.equal(grid.children.length,60);
+ // Simulate scrolling near the end. Each frame can add only one batch.
+ sentinelTop=1500;
+ windowEvents.scroll();
+ runFrame();
+ assert.equal(grid.children.length,120);
+ sentinelTop=10000;
+ runFrame();
+ assert.equal(grid.children.length,120);
+ // Fast scrolling and large viewports still load every remaining game.
+ sentinelTop=1500;
+ windowEvents.scroll();
+ for(let i=0;i<15;i++) runFrame();
  assert.equal(grid.children.length,1001);
- assert.equal(els.get('more').hidden,true);
+ assert.equal(els.get('loadSentinel').hidden,true);
+ windowEvents.scroll();
+ assert.equal(animationFrames.length,0);
+ sentinelTop=10000;
  els.get('search').click();
  els.get('query').value=data.at(-1).title;
  els.get('query').events.input();
@@ -126,6 +149,6 @@ setImmediate(async()=>{
  els.get('categoryList').children.find(e=>e.textContent===label).click();
  assert.equal(grid.children.length,Math.min(60,data.filter(g=>g.category===category).length));
  assert.equal(frame(),undefined);
- console.log('PASS: ' + data.length + ' official tiles, categories, search, favorites, no preloaded iframe, official unmodified URL, automatic native fullscreen, viewport fallback, closing, same-category suggestions, safe URL and duplicate validation.');
+ console.log('PASS: ' + data.length + ' official tiles, automatic scrolling, categories, search, favorites, no preloaded iframe, official unmodified URL, automatic native fullscreen, viewport fallback, closing, same-category suggestions, safe URL and duplicate validation.');
 });
 
