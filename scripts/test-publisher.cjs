@@ -6,11 +6,11 @@ for(const k of ['id','slug','url']) assert.equal(new Set(data.map(g=>g[k])).size
 assert.equal(data.filter(g=>g.original).length,501);
 assert.ok(data.every((g,i)=>g.rank===i+1 && g.featured===(i<60)));
 const sample = data[0];
-const pinned = data.find(g=>g.id==='40');
-assert.ok(pinned, 'retain the featured Subway Surf 2 game');
-const first3D = data.find(g=>g.category==='3D');
-const firstRacing = data.find(g=>g.category==='Racing');
-const firstAction = data.find(g=>g.category==='Action' && g.id!==pinned.id);
+const pinned = data.find(g=>g.id==='13446');
+assert.ok(pinned, 'retain the featured Subway Surfers In Berlin game');
+assert.ok(!data.some(g=>g.id==='40'),'removed game must not be in the catalog');
+assert.equal(normalize([{...pinned,id:'40'}]).length,0,'daily feed excludes the removed game');
+const homeGames = [pinned, ...data.filter(g=>g.id!==pinned.id)];
 const {rankGames,build}=require('./fetch-games.js');
 const otherGames=data.filter(g=>g.id!==pinned.id);
 const refreshed=build(data,[otherGames,[],[],[],otherGames.filter(g=>g.category==='.IO')]);
@@ -66,8 +66,8 @@ setImmediate(async()=>{
  assert.ok(grid.children.every(t=>!t.children.some(e=>e.className==='game-name')), 'no name strips');
  assert.ok(grid.children.every(t=>t.dataset.gameId.startsWith('gm-')));
  assert.equal(frame(),undefined);
- assert.deepEqual(grid.children.slice(0,4).map(t=>t.dataset.gameId),
-   [pinned,first3D,firstRacing,firstAction].map(g=>'gm-'+g.id));
+ assert.deepEqual(grid.children.map(t=>t.dataset.gameId),
+   homeGames.slice(0,60).map(g=>'gm-'+g.id));
  assert.ok(grid.children.every(t=>t.children[0].loading==='lazy'));
  // Scrolling well away from the end keeps the first batch small.
  runFrame();
@@ -86,6 +86,7 @@ setImmediate(async()=>{
  for(let i=0;i<15;i++) runFrame();
  assert.equal(grid.children.length,1001);
  assert.equal(new Set(grid.children.map(t=>t.dataset.gameId)).size,1001);
+ assert.deepEqual(grid.children.map(t=>t.dataset.gameId),homeGames.map(g=>'gm-'+g.id));
  assert.equal(els.get('loadSentinel').hidden,true);
  windowEvents.scroll();
  assert.equal(animationFrames.length,0);
@@ -151,8 +152,8 @@ setImmediate(async()=>{
  els.get('profile').click();assert.equal(grid.children.length,1);
  els.get('home').click();assert.equal(grid.children.length,60);
  grid.children[1].click();
- assert.equal(els.get('gameCover').src,first3D.thumb);
- assert.equal(els.get('gameBackdrop').src,first3D.thumb);
+ assert.equal(els.get('gameCover').src,homeGames[1].thumb);
+ assert.equal(els.get('gameBackdrop').src,homeGames[1].thumb);
  assert.equal(frame(),undefined);
  player.close();
  const category = sample.category;

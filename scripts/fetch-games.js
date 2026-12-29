@@ -28,6 +28,7 @@ function normalize(rows) {
     const title = String(row.title ?? '').trim();
     const url = safeUrl(row.url, 'game');
     const thumb = safeUrl(row.thumb, 'image');
+    if (id === '40') continue; // Removed by the site owner.
     if (!id || !title || !url || !thumb || seen.has(id) || urls.has(url)) continue;
     if (!/^[\w-]+$/.test(id)) continue;
     seen.add(id);
@@ -99,14 +100,14 @@ function build(previous, lists) {
   }
   const chosen = new Map(base.map(g=>[g.id,{...g,original:true}]));
   function add(g) {
-    if (chosen.size>=1001 || ids.has(g.id) || slugs.has(g.slug) ||
+    if (g.id==='40' || chosen.size>=1001 || ids.has(g.id) || slugs.has(g.slug) ||
         paths.has(pathKey(g)) || names.has(titleKey(g))) return false;
     reserve(g);
     chosen.set(g.id,g);
     return true;
   }
   // Keep the user's explicitly featured game in the catalog on daily refreshes.
-  const pinned = previous.find(game => game.id === '40') || ranked.get('40');
+  const pinned = previous.find(game => game.id === '13446') || ranked.get('13446');
   if (pinned && normalize([pinned]).length === 1) add(pinned);
   for (const category of ['.IO','3D','Action','Racing','Shooting','Puzzles','Hypercasual','Adventure']) {
     let count=0;
@@ -119,12 +120,13 @@ function build(previous, lists) {
   return rankGames([...chosen.values()], lists);
 }
 
-// Weighted reciprocal rank fusion over the four global feeds only.
+// Prioritize high places in Most Played, Hot Games and Best Games.
+// Editor Picks contributes a smaller discovery signal. No synthetic counts.
 function rankGames(games, lists) {
   const scores = new Map();
-  [1.4, 1.25, 1, 0.65].forEach((weight, source) => {
+  [2.4, 2, 1.6, 0.4].forEach((weight, source) => {
     lists[source].forEach(({id}, index) => {
-      scores.set(id, (scores.get(id) || 0) + weight / (60 + index));
+      scores.set(id, (scores.get(id) || 0) + weight / (13 + index));
     });
   });
   return games.slice().sort((a,b) => (scores.get(b.id)||0) - (scores.get(a.id)||0)
