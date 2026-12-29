@@ -1,0 +1,37 @@
+name: Match remaining titles
+on:
+  push:
+    branches: [rollzivo-cloudflare-games]
+    paths: ['.github/workflows/more-games.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check official game pages and find requested titles
+        run: |
+          node <<'NODE'
+          const list=require('./games.json'), {normalize}=require('./scripts/fetch-games.js');
+          const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+          const wanted='keelpop rumbletrail nitronight roguecoast brrgains demolitionderbybash undertow sprayfin swatoutpost penthouse sofaavalanche evolutionanimal parkwise blackoutinn cityrunnerdash mumbairush blocky3dtycoon motoblitz duckturn siegebreak sectorzero clutchriot swatopsbody mrgreen obbyrescue grannychapter3 miniBartender fantasybrothers elementalrescue thegungame poopieman cupheadrush geometrydashblood madmaxzombie nextboot miniwarclash letuspop cubestamp relaxinggamescozy fishinglife mergemasterskibidi prisonmaster fruitjammaster robloxparkour varietymecha puffup buildyourvehicle mergegunfps'.toLowerCase().split(' ');
+          const candidates=new Map(), seen=new Set();
+          const delay=t=>new Promise(r=>setTimeout(r,t));
+          const get=url=>fetch(url,{signal:AbortSignal.timeout(10000),redirect:'manual'});
+          (async()=>{
+            for(const q of ['amount=50000&page=1','amount=500&page=2','amount=500&page=3','company=Kiz10&amount=500','company=BestGames&amount=500']){
+              try{
+                const rows=normalize(await (await get('https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&'+q)).json());
+                console.log('PAGES',q,rows.length,rows[0]?.id,rows.at(-1)?.id);
+                for(const g of rows)if(wanted.some(w=>norm(g.title).startsWith(w))||/^sofa|^evolution/i.test(g.title))candidates.set(g.id,g);
+              }catch(e){console.log('feed error',e.message)}
+            }
+            const html=await (await get('https://gamemonetize.com/')).text();
+            for(const m of html.matchAll(/href="([^"]{1,110}-game)"/g))if(wanted.some(w=>norm(m[1]).includes(w))||/sofa|evolution/i.test(m[1]))console.log('LINK',m[1]);
+            for(const g of candidates.values())console.log('FOUND',JSON.stringify(g));
+          })()
+          NODE
