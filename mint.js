@@ -195,8 +195,8 @@ function appendBatch(limit) {
   if (!loadSentinel.hidden) queueAutoLoad();
 }
 const small=matchMedia('(max-width:720px)');
-let heroSize=small.matches?6:11;
-small.addEventListener('change',()=>{heroSize=small.matches?6:11;render(true)});
+let heroSize=small.matches?9:11;
+small.addEventListener('change',()=>{heroSize=small.matches?9:11;render(true)});
 let splitCatalog = false;
 const savedGames = $('savedGames');
 savedGames.onclick = () => $(selectedView === 'profile' ? 'home' : 'profile').click();
