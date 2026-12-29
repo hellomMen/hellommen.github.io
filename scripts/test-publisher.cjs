@@ -3,6 +3,10 @@ const path = require('node:path'), { normalize } = require('./fetch-games.js');
 const data = JSON.parse(fs.readFileSync(path.join(__dirname,'..','games.json')));
 assert.ok(data.length >= 201);
 const sample = data[0];
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const introMarkup=html.match(/<div id="gameIntro"[^>]*>([\s\S]*?)<\/div>/)[1];
+assert.match(introMarkup,/^\s*<button[^>]*>▶ Luaj<\/button>\s*$/);
+assert.match(html,/Privatësia dhe reklamat/);
 assert.equal(normalize([...data, {...sample,id:'copy'}, {...sample,id:'other',url:'https://example.com/a'}]).length,data.length);
 assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.co:444/a'}]).length,0);
 assert.equal(normalize([{...sample,url:'https://html5.gamemonetize.games/abc/'}]).length,1);
@@ -21,10 +25,12 @@ class E {
  close(){this.open=false;this.events.close?.()}
  click(){return this.onclick?.()}
 }
-const ids=['grid','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','playGame','playerStatus','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
+const ids=['grid','query','categoryList','catalogInfo','retry','player','gameStage','gameIntro','playGame','playerStatus','fullscreenControls','fullscreenBack','home','trending','new','categories','search','profile','gameTitle','similarGrid','filters'];
 ids.forEach(id=>els.set(id,new E('div',id)));
+els.get('fullscreenControls').hidden=true;
 const nav=['home','trending','new','categories','search','profile'].map(id=>els.get(id));
-const ctx={document:{getElementById:id=>els.get(id),querySelectorAll:s=>s==='nav button'?nav:[],createElement:tag=>new E(tag),createDocumentFragment:()=>new E('fragment')},
+const documentEvents={};
+const ctx={document:{addEventListener:(name,fn)=>{documentEvents[name]=fn},getElementById:id=>els.get(id),querySelectorAll:s=>s==='nav button'?nav:[],createElement:tag=>new E(tag),createDocumentFragment:()=>new E('fragment')},
  localStorage:{getItem:k=>ls.get(k)??null,setItem:(k,v)=>ls.set(k,v)},
  URL,AbortController,setTimeout:()=>0,clearTimeout(){},console,fetch:async()=>({ok:true,json:async()=>data})};
 vm.createContext(ctx);
@@ -43,6 +49,7 @@ setImmediate(async()=>{
  assert.equal(player.open,true);
  assert.equal(frame(),undefined,'no iframe before explicit play');
  assert.equal(els.get('gameIntro').hidden,false);
+ assert.equal(els.get('fullscreenControls').hidden,true);
  els.get('playGame').click();
  assert.equal(frame().src,sample.url);
  assert.equal(frame().allow,'fullscreen; autoplay; gamepad');
@@ -51,10 +58,39 @@ setImmediate(async()=>{
  assert.equal(frame().sandbox,undefined);
  assert.equal(els.get('gameIntro').hidden,true);
  assert.ok(els.get('similarGrid').children.length>0);
- await player.querySelector('[data-fullscreen]').click();
- assert.equal(stage.classList.contains('fullscreen-fallback'),true);
- stage.querySelector('.exit-fallback').click();
+ assert.equal(stage.classList.contains('fullscreen-fallback'),true,'Play immediately enters viewport fullscreen without native API');
+ assert.equal(els.get('fullscreenControls').hidden,false);
+ player.querySelector('[data-fullscreen]').click();
  assert.equal(stage.classList.contains('fullscreen-fallback'),false);
+ assert.equal(els.get('fullscreenControls').hidden,true);
+ // Test native request is called synchronously by the explicit Play click.
+ player.close();
+ grid.children[0].click();
+ let nativeRequests=0;
+ stage.requestFullscreen=()=>{
+   nativeRequests++;
+   ctx.document.fullscreenElement=stage;
+   documentEvents.fullscreenchange();
+   return Promise.resolve();
+ };
+ ctx.document.exitFullscreen=()=>{
+   ctx.document.fullscreenElement=null;
+   documentEvents.fullscreenchange();
+   return Promise.resolve();
+ };
+ els.get('playGame').click();
+ assert.equal(nativeRequests,1);
+ assert.equal(ctx.document.fullscreenElement,stage);
+ assert.equal(stage.classList.contains('fullscreen-fallback'),false);
+ assert.equal(els.get('fullscreenControls').hidden,false);
+ await Promise.resolve();
+ els.get('fullscreenBack').click();
+ assert.equal(player.open,false);
+ assert.equal(ctx.document.fullscreenElement,null);
+ assert.equal(frame(),undefined);
+ assert.equal(els.get('fullscreenControls').hidden,true);
+ // Reopen and verify favorites/close still work.
+ grid.children[0].click();
  player.querySelector('[data-favorite]').click();
  player.close();
  assert.equal(frame(),undefined,'iframe removed when game is closed');
@@ -65,5 +101,5 @@ setImmediate(async()=>{
  els.get('categoryList').children.find(e=>e.textContent===label).click();
  assert.equal(grid.children.length,data.filter(g=>g.category===category).length);
  assert.equal(frame(),undefined);
- console.log('PASS: ' + data.length + ' official tiles, categories, search, favorites, no preloaded iframe, official unmodified URL, fullscreen fallback, closing, same-category suggestions, safe URL and duplicate validation.');
+ console.log('PASS: ' + data.length + ' official tiles, categories, search, favorites, no preloaded iframe, official unmodified URL, automatic native fullscreen, viewport fallback, closing, same-category suggestions, safe URL and duplicate validation.');
 });

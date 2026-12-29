@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#82fae9">
   <meta name="description" content="Luaj lojëra HTML5 falas në Rollzivo.">
   <title>Rollzivo</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=fullscreen-1">
+  <script src="app.js?v=fullscreen-1" defer></script>
 </head>
 <body>
 <main>
@@ -44,9 +44,10 @@
       <button class="player-btn" data-fullscreen disabled>⛶ Fullscreen</button>
     </header>
     <div id="gameStage" class="stage">
+      <div id="fullscreenControls" class="fullscreen-controls" hidden>
+        <button id="fullscreenBack" type="button" aria-label="Kthehu te lojërat">← Kthehu</button>
+      </div>
       <div id="gameIntro" class="game-intro">
-        <p>Lojërat dhe reklamat shërbehen nga GameMonetize. Hapja e lojës ngarkon përmbajtje të palës së tretë.</p>
-        <p><a href="https://gamemonetize.com/privacypolicy" target="_blank" rel="noopener">Privatësia e GameMonetize</a></p>
         <button id="playGame" class="play-game" type="button">▶ Luaj</button>
       </div>
     </div>
