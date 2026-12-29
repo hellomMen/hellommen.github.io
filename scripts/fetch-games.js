@@ -60,15 +60,14 @@ async function download(FEED) {
   return await response.json();
 }
 
-const sources = ['mostplayed','hotgames','bestgames','editorpicks','iomostplayed'];
+const sources = ['mostplayed','hotgames','bestgames','editorpicks'];
+const CATALOG_SIZE = 601;
 async function readList(source) {
-  const io = source === 'iomostplayed';
-  const url = FEED.replace('category=All',io?'category=.IO':'category=All')
-    .replace('amount=300','popularity=' + (io?'mostplayed':source) + '&company=All&amount=' + (io?50:500));
+  const url = FEED.replace('amount=300','popularity=' + source + '&company=All&amount=500');
   for (let attempt=1; attempt<=3; attempt++) {
     try {
       const rows = normalize(await download(url));
-      if (rows.length < (io?5:100)) throw Error('Incomplete feed');
+      if (rows.length < 100) throw Error('Incomplete feed');
       return rows;
     } catch (error) {
       console.warn(source,attempt,error.message);
@@ -79,45 +78,10 @@ async function readList(source) {
 }
 
 function build(previous, lists) {
-  const base = previous.length===501 ? previous : previous.filter(g=>g.original);
-  if (base.length!==501 || normalize(base).length!==501) throw Error('Invalid base catalog');
-  const originals = new Map(base.map(g=>[g.id,g]));
-  const ids = new Set(), paths = new Set(), names = new Set(), slugs = new Set();
-  const titleKey = g => g.title.toLowerCase().replace(/[^a-z0-9]+/g,'');
-  const pathKey = g => new URL(g.url).pathname.replaceAll('/','');
-  const reserve = g => {
-    ids.add(g.id); paths.add(pathKey(g)); names.add(titleKey(g)); slugs.add(g.slug);
-  };
-  base.forEach(reserve);
-  const ranked = new Map();
-  // Preserve order within each publisher list. Most Played and Hot get two slots each.
-  const queues = lists.map(list=>list.slice());
-  while (queues.slice(0,4).some(q=>q.length)) {
-    for (const i of [0,1,2,0,1,3]) {
-      const game = queues[i].shift();
-      if (game && !ranked.has(game.id)) ranked.set(game.id,game);
-    }
-  }
-  const chosen = new Map(base.map(g=>[g.id,{...g,original:true}]));
-  function add(g) {
-    if (g.id==='40' || chosen.size>=1001 || ids.has(g.id) || slugs.has(g.slug) ||
-        paths.has(pathKey(g)) || names.has(titleKey(g))) return false;
-    reserve(g);
-    chosen.set(g.id,g);
-    return true;
-  }
-  // Preserve the existing Berlin game in the catalog, without promoting it.
-  const berlin = previous.find(game => game.id === '13446') || ranked.get('13446');
-  if (berlin && normalize([berlin]).length === 1) add(berlin);
-  for (const category of ['.IO','3D','Action','Racing','Shooting','Puzzles','Hypercasual','Adventure']) {
-    let count=0;
-    for (const g of category==='.IO'?lists[4]:ranked.values()) {
-      if (g.category===category && add(g) && ++count===8) break;
-    }
-  }
-  for (const g of ranked.values()) add(g);
-  if (chosen.size!==1001) throw Error('Incomplete selection');
-  return rankGames([...chosen.values()], lists);
+  if (!Array.isArray(previous) || previous.length !== CATALOG_SIZE ||
+      normalize(previous).length !== CATALOG_SIZE) throw Error('Invalid curated catalog');
+  // Reorder only the owner's approved games, with no automatic additions.
+  return rankGames(previous, lists);
 }
 
 // Prioritize high places in Most Played, Hot Games and Best Games.
@@ -139,7 +103,7 @@ function rankGames(games, lists) {
 async function main() {
   const previous = JSON.parse(await fs.readFile(OUTPUT,'utf8'));
   const lists = await Promise.all(sources.map(readList));
-  if (lists.some(list=>!list.length) && previous.length===1001) {
+  if (lists.some(list=>!list.length) && previous.length===CATALOG_SIZE) {
     console.warn('Feed unavailable, using last complete catalog');
     return;
   }

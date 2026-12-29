@@ -1,9 +1,8 @@
 const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
 const path = require('node:path'), { normalize } = require('./fetch-games.js');
 const data = JSON.parse(fs.readFileSync(path.join(__dirname,'..','games.json')));
-assert.equal(data.length,1001);
+assert.equal(data.length,601);
 for(const k of ['id','slug','url']) assert.equal(new Set(data.map(g=>g[k])).size,data.length);
-assert.equal(data.filter(g=>g.original).length,501);
 assert.ok(data.every((g,i)=>g.rank===i+1 && g.featured===(i<60)));
 const sample = data[0];
 const berlin = data.find(g=>g.id==='13446');
@@ -15,8 +14,10 @@ const leadIds = new Set(lead.map(g=>g.id));
 const homeGames = [...lead,...data.filter(g=>!leadIds.has(g.id))];
 const {rankGames,build}=require('./fetch-games.js');
 const otherGames=data.filter(g=>g.id!==berlin.id);
-const refreshed=build(data,[otherGames,[],[],[],otherGames.filter(g=>g.category==='.IO')]);
-assert.ok(refreshed.some(g=>g.id===berlin.id),'daily refresh retains Berlin even when absent from the feed');
+const removedId='14675';
+const refreshed=build(data,[[{...sample,id:removedId},...otherGames],[],[],[]]);
+assert.deepEqual(refreshed.map(g=>g.id).sort(),data.map(g=>g.id).sort(),'daily refresh must keep exactly the curated games');
+assert.ok(!refreshed.some(g=>g.id===removedId),'removed games never reappear');
 assert.equal(rankGames(data.slice(0,2),[[data[0]],[data[1]],[data[1]],[]])[0].id,data[1].id);
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const introMarkup=html.match(/<div id="gameIntro"[^>]*>([\s\S]*?)<\/div>/)[1];
@@ -85,9 +86,9 @@ setImmediate(async()=>{
  // Fast scrolling and large viewports still load every remaining game.
  sentinelTop=1500;
  windowEvents.scroll();
- for(let i=0;i<15;i++) runFrame();
- assert.equal(grid.children.length,1001);
- assert.equal(new Set(grid.children.map(t=>t.dataset.gameId)).size,1001);
+ for(let i=0;i<Math.ceil((data.length-120)/60);i++) runFrame();
+ assert.equal(grid.children.length,data.length);
+ assert.equal(new Set(grid.children.map(t=>t.dataset.gameId)).size,data.length);
  assert.deepEqual(grid.children.map(t=>t.dataset.gameId),homeGames.map(g=>'gm-'+g.id));
  assert.equal(els.get('loadSentinel').hidden,true);
  windowEvents.scroll();

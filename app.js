@@ -1,9 +1,8 @@
 'use strict';
 
-const FEED = 'https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&amount=300&page=1';
 const GAME_HOSTS = ['html5.gamemonetize.com', 'html5.gamemonetize.co', 'html5.gamemonetize.games'];
 const IMAGE_HOSTS = ['img.gamemonetize.com', 'img.gamemonetize.co'];
-const MIN_GAMES = 201;
+const CATALOG_SIZE = 601;
 const $ = id => document.getElementById(id);
 const grid = $('grid'), query = $('query'), categories = $('categoryList');
 const catalogInfo = $('catalogInfo'), retry = $('retry');
@@ -68,7 +67,7 @@ async function fetchCatalog(url) {
     const response = await fetch(url, {signal:controller.signal, cache:'no-cache'});
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const games = normalize(await response.json());
-    if (games.length < MIN_GAMES) throw new Error('Incomplete catalog');
+    if (games.length !== CATALOG_SIZE) throw new Error('Incomplete catalog');
     return games;
   } finally { clearTimeout(timeout); }
 }
@@ -76,8 +75,8 @@ async function loadGames() {
   const version = ++loadVersion;
   loadState = 'loading';
   render();
-  // The same-origin copy is refreshed server-side. The only fallback is the official feed.
-  for (const source of ['./games.json', FEED]) {
+  // Load only the curated catalog so removed games cannot return via a fallback.
+  for (const source of ['./games.json']) {
     try {
       const games = await fetchCatalog(source);
       if (version !== loadVersion) return;
