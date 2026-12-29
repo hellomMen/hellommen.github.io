@@ -1,0 +1,2 @@
+# PLACEHOLDER - replace with the complete ads.txt snippet from your GameMonetize publisher dashboard.
+gamemonetize.com, PUBLISHER_ID_YT, DIRECT

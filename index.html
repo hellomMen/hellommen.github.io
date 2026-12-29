@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#82fae9">
+  <meta name="description" content="Luaj lojëra HTML5 falas në Rollzivo.">
+  <title>Rollzivo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+<nav>
+<button id="home" aria-label="Rollzivo – Të gjitha lojërat"><span>Roll<b>zivo</b></span></button>
+<button id="trending" aria-label="Më të luajturat" title="Më të luajturat"><svg viewBox="0 0 24 24"><path d="M9 22C0 17 6 9 11 2Q10 8 15 10L16 6Q25 18 15 22L12 16Z"/></svg></button>
+<button id="new" aria-label="Më të rejat" title="Më të rejat"><svg viewBox="0 0 24 24"><path d="M9 2L11.5 8 17 10 11.5 12 9 18 6.5 12 1 10 6.5 8Z M19 14L20 17 23 18 20 19 19 22 18 19 15 18 18 17Z"/></svg></button>
+<button id="categories" aria-label="Kategoritë" title="Kategoritë"><svg viewBox="0 0 24 24"><path d="M7 7H17Q21 7 22 17Q22 23 16 18H8Q2 23 2 17Q3 7 7 7M6 13H10M8 11V15M15 14H15.1M18 11H18.1M12 7V5Q12 2 16 3"/></svg></button>
+<button id="search" aria-label="Kërko" title="Kërko"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg></button>
+<button id="profile" aria-label="Të preferuarat e mia" title="Të preferuarat e mia"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M3 21V18C3 11 21 11 21 18V21Z"/></svg></button>
+</nav>
+  <input hidden type="search" placeholder="Kërko lojën…" aria-label="Kërko lojën" id="query" autocomplete="off">
+  <section id="filters" aria-label="Kategoritë">
+    <div id="categoryList" class="category-list"></div>
+  </section>
+  <div id="catalogInfo" class="catalog-info" role="status" aria-live="polite"></div>
+  <button id="retry" class="pill" hidden>Provo përsëri</button>
+  <div id="grid" aria-label="Lojërat"></div>
+</main>
+
+<dialog id="box" class="player-dialog" aria-labelledby="localTitle">
+  <section class="player-shell">
+    <header class="player-bar">
+      <button class="player-btn" data-close>← Kthehu</button>
+      <h1 id="localTitle">Rollzivo</h1>
+      <button class="player-btn" data-favorite aria-label="Ruaj si të preferuar">♡</button>
+      <button class="player-btn" data-fullscreen>⛶ Fullscreen</button>
+    </header>
+    <div class="stage local-stage">
+      <div id="hud"></div>
+      <canvas id="screenGame" width="900" height="520"></canvas>
+      <div class="local-controls"><p id="help"></p><button id="start">Fillo</button></div>
+    </div>
+    <section class="similar-section"><h2>Similar Games</h2><div id="localSimilar" class="similar-grid"></div></section>
+  </section>
+</dialog>
+
+<dialog id="player" class="player-dialog" aria-labelledby="gameTitle">
+  <section class="player-shell">
+    <header class="player-bar">
+      <button class="player-btn" data-close>← Kthehu</button>
+      <h1 id="gameTitle">Rollzivo</h1>
+      <button class="player-btn" data-favorite aria-label="Ruaj si të preferuar">♡</button>
+      <button class="player-btn" data-fullscreen>⛶ Fullscreen</button>
+    </header>
+    <div id="gameStage" class="stage">
+      <iframe id="gameFrame" title="Loja" width="100%" height="100%" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+    <div id="playerStatus" role="status" aria-live="polite"></div>
+    <section class="similar-section"><h2>Similar Games</h2><div id="similarGrid" class="similar-grid"></div></section>
+  </section>
+</dialog>
+<noscript>Aktivizo JavaScript për të luajtur lojërat.</noscript>
+</body>
+</html>
