@@ -42,6 +42,9 @@ setImmediate(async()=>{
  const grid=els.get('grid'), player=els.get('player'), stage=els.get('gameStage');
  const frame=()=>stage.children.find(e=>e.tagName==='IFRAME');
  assert.equal(grid.children.length,data.length);
+ assert.equal(els.get('catalogInfo').textContent, data.length + ' of ' + data.length + ' games');
+ assert.ok(!els.get('categoryList').children.some(e=>/^\.?io$/i.test(e.textContent.trim())), 'hide .IO category');
+ assert.ok(grid.children.every(t=>!t.children.some(e=>e.className==='game-name')), 'no name strips');
  assert.ok(grid.children.every(t=>t.dataset.gameId.startsWith('gm-')));
  assert.equal(frame(),undefined);
  els.get('search').click();

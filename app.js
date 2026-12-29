@@ -95,7 +95,7 @@ async function loadGames() {
   render();
 }
 function renderCategories() {
-  const names = [...new Set(allGames.map(g => g.category))].sort((a,b) =>
+  const names = [...new Set(allGames.map(g => g.category))].filter(name => !/^\.?io$/i.test(name.trim())).sort((a,b) =>
     labelFor(a).localeCompare(labelFor(b)));
   categories.replaceChildren();
   for (const name of ['All', ...names]) {
@@ -124,10 +124,6 @@ function createTile(game) {
   img.decoding = 'async';
   img.onerror = () => img.remove();
   tile.append(img);
-  const name = document.createElement('span');
-  name.className = 'game-name';
-  name.textContent = game.title;
-  tile.append(name);
   tile.onclick = () => openGame(game, tile);
   return tile;
 }
@@ -155,9 +151,9 @@ function render() {
     fragment.append(message);
   }
   grid.replaceChildren(fragment);
-  catalogInfo.textContent = loadState === 'loading' ? 'Duke ngarkuar lojërat…'
-    : loadState === 'error' ? 'Katalogu zyrtar nuk u ngarkua. Provo përsëri.'
-    : games.length + ' nga ' + allGames.length + ' lojëra';
+  catalogInfo.textContent = loadState === 'loading' ? 'Loading games…'
+    : loadState === 'error' ? 'Unable to load games. Please try again.'
+    : games.length + ' of ' + allGames.length + ' games';
   retry.hidden = loadState !== 'error';
 }
 navButtons.forEach(button => {
