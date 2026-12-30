@@ -47,13 +47,13 @@ nav #query{padding-left:13%}
 }
 @media(max-width:720px){
 main{width:94%}
-nav{height:clamp(50px,12vw,64px);position:relative;border-radius:4vw;display:grid;grid-template-columns:21% 34% 10% repeat(4,1fr);padding:0 1%}
+nav{margin-inline:-3vw;height:clamp(62px,17vw,82px);grid-template-rows:100%;position:relative;border-radius:4vw;display:grid;grid-template-columns:21% 34% 10% repeat(4,1fr);padding:0 1%}
 nav button{width:100%;height:90%;border-radius:2vw}
-nav svg{width:clamp(16px,4.7vw,26px)}
+nav svg{width:clamp(18px,5.25vw,28px)}
 nav label{margin:0 5% 0 2%;position:relative}
 nav label svg{width:3.3vw;left:5%;pointer-events:none}
-nav #query{padding:0 2% 0 19%;height:clamp(32px,8vw,44px);min-height:0;font-size:16px;border-radius:30px}
-nav #query:placeholder-shown:not(:focus)::placeholder{font-size:2.58vw;letter-spacing:-.04em}
+nav #query{padding:0 2% 0 19%;height:clamp(38px,10vw,50px);min-height:0;font-size:16px;border-radius:30px}
+nav #query:placeholder-shown:not(:focus)::placeholder{font-size:2.7vw;letter-spacing:-.04em}
 nav label:focus-within{position:absolute;inset:0 2%;margin:0;z-index:2;background:var(--paper);border-radius:4vw}
 nav label:focus-within svg{width:20px;left:12px}
 nav label:focus-within #query{padding:0 14px 0 42px;height:42px}
